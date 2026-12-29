@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fadenshine</title>
+<meta name="description" content="Fadenshine: live looping with guitar and voice, slow visual worlds and small experiments.">
+<meta property="og:title" content="Fadenshine"><meta property="og:type" content="website">
+<meta property="og:description" content="Live looping with guitar and voice, and the worlds that grow out of it.">
+<meta name="theme-color" content="#0b2426">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b2426'/%3E%3Cpath d='M0 13C9 13 8 7 16 7s7 6 16 6M0 19c9 0 8 6 16 6s7-6 16-6' stroke='%23e08a5f' stroke-width='2' fill='none'/%3E%3Ccircle cx='16' cy='16' r='6'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Jost;src:url(jost.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--petrol:#0b2426;--deep:#071718;--plum:#2b1820;--copper:#e08a5f;--cream:#f2e8d8;--soft:#b9c2ba;--g:max(5vw,18px,calc(50vw - 660px))}
+*{box-sizing:border-box;min-width:0}main{flex:1}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:var(--petrol);color:var(--cream);font:400 18px/1.55 Jost,"Avenir Next",Futura,sans-serif;overflow-x:clip;transition:background-color .7s}
+body[data-v=music]{background:var(--plum)}body[data-v=visuals]{background:var(--deep)}
+body[data-v=experiments]{background:#0e1110}body[data-v=log]{background:#123236}body[data-v=about]{background:#33201c}body[data-v=legal]{background:var(--deep)}
+.legal p{max-width:42em;margin-top:16px}.legal h2{margin-top:40px}.legal a{overflow-wrap:anywhere}
+a{color:inherit}img{display:block;max-width:100%}
+h1,h2,h3,p{margin:0}h1{font-weight:500;font-size:clamp(40px,6vw,68px);line-height:1.02;letter-spacing:-.015em}
+h2{font-weight:500;font-size:clamp(26px,3vw,36px);line-height:1.1}h3{font-weight:500;font-size:20px;line-height:1.25}
+:focus-visible{outline:3px solid var(--copper);outline-offset:4px;border-radius:4px}
+header{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;padding:18px var(--g)}
+.name{font-size:22px;font-weight:500;text-decoration:none;padding:8px 0}
+nav{display:flex;flex-wrap:wrap;gap:0 24px}
+nav a{display:flex;align-items:center;min-height:44px;text-decoration:none;position:relative}
+nav a::after{content:"";position:absolute;left:0;right:0;bottom:7px;height:2px;border-radius:2px;background:var(--copper);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+nav a:hover::after,nav a[aria-current]::after{transform:scaleX(1)}
+.js main>section{display:none}.js main>section.on{display:block}
+.page{padding:clamp(130px,17vh,180px) var(--g) 72px}
+.lead{font-size:clamp(19px,1.8vw,23px);line-height:1.45;max-width:34em;margin-top:18px;color:#e2dccd}
+.gap{margin-top:clamp(44px,6vw,80px)}
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.say{position:absolute;left:var(--g);bottom:clamp(36px,9vh,96px);max-width:min(560px,calc(100% - 36px));pointer-events:none}
+.say h1{font-size:clamp(50px,8vw,104px)}.say p{font-size:clamp(19px,1.8vw,24px);line-height:1.4;margin-top:14px;max-width:24em}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;pointer-events:auto}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:30px;background:var(--copper);color:#21100a;text-decoration:none;font-weight:500;transition:background .25s}
+.btn:hover{background:#f3a77f}.btn.b{background:rgba(7,23,24,.72);color:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(242,232,216,.55)}.btn.b:hover{background:#16403f}
+.three{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:clamp(20px,3vw,44px);align-items:end}
+.card{text-decoration:none;display:block}.card .pic{overflow:hidden;border-radius:10px;background:#000}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.card:hover img{transform:scale(1.045)}.card h3{margin-top:14px}.card p{color:var(--soft);font-size:17px;margin-top:3px}
+.w .pic{aspect-ratio:16/9}.t .pic{aspect-ratio:9/14}.o .pic{aspect-ratio:1;border-radius:50%}
+.big{display:grid;grid-template-columns:1.9fr 1fr;gap:clamp(20px,3vw,44px);margin-top:44px}
+.big>div{display:grid;gap:22px;align-content:space-between}.big>div .card{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:center}.big>div h3{margin:0;font-size:18px}
+.shorts{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2.4vw,34px);margin-top:26px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,44px);margin-top:26px}
+.orbs{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(24px,3.4vw,52px);margin-top:48px;align-items:start}
+.orbs .card:nth-child(even){margin-top:clamp(0px,4vw,60px)}.orbs h3{font-size:18px;text-align:center;text-wrap:balance}
+.exp{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(28px,5vw,80px);align-items:center}
+.exp img{border-radius:50%;width:100%;height:auto}.exp p{margin-top:14px;max-width:32em}.exp .btn{margin-top:24px}
+.app{display:grid;grid-template-columns:150px 1fr;gap:30px;align-items:center}.app img{border-radius:33px;height:auto}
+.log{list-style:none;padding:0;margin:44px 0 0;max-width:980px}
+.log a{display:grid;grid-template-columns:8.5em 7em 1fr;gap:4px 20px;padding:17px 0;text-decoration:none;border-bottom:1px solid rgba(242,232,216,.2)}
+.log time,.log span{color:var(--soft)}.log b{font-weight:500;font-size:20px;line-height:1.3}.log a:hover b{color:#ffb590}
+.about{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,5vw,80px);align-items:center}.about p+p{margin-top:16px}
+.about img{border-radius:10px;width:100%}
+footer{padding:34px var(--g) 42px;display:flex;flex-wrap:wrap;gap:4px 28px;background:var(--deep);position:relative}
+footer a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px;text-decoration-color:var(--copper)}
+@media(max-width:820px){.three,.big,.exp,.about,.two{grid-template-columns:1fr}.three .t .pic{aspect-ratio:4/5}.orbs{grid-template-columns:1fr 1fr}
+ header{padding:10px var(--g)}nav{gap:0 18px;font-size:17px}.log a{grid-template-columns:auto 1fr}.log b{grid-column:1/-1}.exp img{max-width:420px;margin:auto}}
+@media(max-width:480px){.shorts{grid-template-columns:1fr 1fr}.shorts .card:nth-child(3){display:none}.app{grid-template-columns:92px 1fr;gap:18px}.app img{border-radius:20px}.go .btn{padding:0 20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body data-v="home">
+<script>document.documentElement.className='js'</script>
+<header><a class="name" href="#home">Fadenshine</a>
+<nav aria-label="Main"><a href="#music">Music</a><a href="#visuals">Visuals</a><a href="#experiments">Experiments</a><a href="#log">Log</a><a href="#about">About</a></nav></header>
+<main>
+<section id="p-home" class="on">
+ <div class="hero"><canvas id="faden" aria-hidden="true"></canvas>
+  <div class="say"><h1>Fadenshine</h1><p>Songs from nothing. Guitar, voice and loops, and the worlds that grow out of them.</p>
+  <div class="go"><a class="btn" href="#music">Listen</a><a class="btn b" href="#visuals">Drift away</a></div></div></div>
+ <div class="page" style="padding-top:clamp(48px,7vw,96px)"><div class="three"><a class="card w" href="https://www.youtube.com/watch?v=QQ3IY-tDSOE"><div class="pic"><img src="i/vQQ3IY-tDSOE.jpg" alt="" loading="lazy"></div><div><h3>Songs from nothing – tonight the windows play along</h3><p>Live looping</p></div></a><a class="card o" href="#experiments"><div class="pic"><img src="i/thought.jpg" alt="" loading="lazy"></div><div><h3>Push a thought into a mind</h3><p>An experiment you can play with</p></div></a><a class="card o" href="https://www.youtube.com/watch?v=B4Ybbff7UT8"><div class="pic"><img src="i/vB4Ybbff7UT8.jpg" alt="" loading="lazy" style="object-position:50% 50%"></div><div><h3>A sphere sinks, rises and sends waves through water</h3><p>Visuals</p></div></a></div></div>
+</section>
+<section id="p-music"><div class="page"><h1>Made up on the spot</h1><p class="lead">I start with one riff and build the rest live: guitar, voice, loops.</p>
+ <div class="big"><a class="card w" href="https://www.youtube.com/watch?v=QQ3IY-tDSOE"><div class="pic"><img src="i/vQQ3IY-tDSOE.jpg" alt="" loading="lazy"></div><div><h3>Songs from nothing – tonight the windows play along</h3><p>A live evening at home.</p></div></a><div><a class="card w" href="https://www.youtube.com/watch?v=JadiFYQuv4s"><div class="pic"><img src="i/vJadiFYQuv4s.jpg" alt="" loading="lazy"></div><div><h3>No Plan, Just Presence</h3><p>Improvised with guitar, voice and loops.</p></div></a><a class="card w" href="https://www.youtube.com/watch?v=32PLGyMvUG0"><div class="pic"><img src="i/v32PLGyMvUG0.jpg" alt="" loading="lazy"></div><div><h3>No Plan, No Safety Net</h3><p>One take, fully improvised.</p></div></a><a class="card w" href="https://www.youtube.com/watch?v=X3PTzbKcx-g"><div class="pic"><img src="i/vX3PTzbKcx-g.jpg" alt="" loading="lazy"></div><div><h3>Grüner Rauch überm Petersdom</h3><p>Guitar, voice and loops.</p></div></a></div></div>
+ <h2 class="gap">Short ones</h2><div class="shorts"><a class="card t" href="https://www.youtube.com/watch?v=W7GGEOib2Mk"><div class="pic"><img src="i/vW7GGEOib2Mk.jpg" alt="" loading="lazy"></div><div><h3>From one riff to all of this</h3></div></a><a class="card t" href="https://www.youtube.com/watch?v=b2X5Xqe2ZCA"><div class="pic"><img src="i/vb2X5Xqe2ZCA.jpg" alt="" loading="lazy"></div><div><h3>Tuning the guitar while playing</h3></div></a><a class="card t" href="https://www.youtube.com/watch?v=tQNLpsdk4bU"><div class="pic"><img src="i/vtQNLpsdk4bU.jpg" alt="" loading="lazy"></div><div><h3>A different take on your favorite sea shanty</h3></div></a></div>
+ <p class="gap"><a class="btn" href="https://www.youtube.com/@fadenshine">All music on YouTube</a></p></div></section>
+<section id="p-visuals"><div class="page"><h1>Worlds to drift through</h1><p class="lead">Mandalas, crystals and black holes. Slow pictures to unwind, focus or simply get lost in.</p>
+ <div class="orbs"><a class="card o" href="https://www.youtube.com/watch?v=B4Ybbff7UT8"><div class="pic"><img src="i/vB4Ybbff7UT8.jpg" alt="" loading="lazy" style="object-position:50% 50%"></div><div><h3>A sphere sinks, rises and sends waves through water</h3></div></a><a class="card o" href="https://www.youtube.com/watch?v=67HsrAVy8og"><div class="pic"><img src="i/v67HsrAVy8og.jpg" alt="" loading="lazy" style="object-position:50% 50%"></div><div><h3>A crystal garden in copper, deep under water</h3></div></a><a class="card o" href="https://www.youtube.com/watch?v=-jikYzA9uRQ"><div class="pic"><img src="i/v-jikYzA9uRQ.jpg" alt="" loading="lazy" style="object-position:50% 24%"></div><div><h3>A black hole crosses a carpet of crystal flowers</h3></div></a><a class="card o" href="https://www.youtube.com/watch?v=1Uiz5EkSLSA"><div class="pic"><img src="i/v1Uiz5EkSLSA.jpg" alt="" loading="lazy" style="object-position:50% 50%"></div><div><h3>A frozen mandala melts into glowing embers</h3></div></a><a class="card o" href="https://www.youtube.com/watch?v=V-WgUKesfsw"><div class="pic"><img src="i/vV-WgUKesfsw.jpg" alt="" loading="lazy" style="object-position:50% 50%"></div><div><h3>A black hole opens inside a sphere</h3></div></a><a class="card o" href="https://www.youtube.com/watch?v=gO1v489RkGw"><div class="pic"><img src="i/vgO1v489RkGw.jpg" alt="" loading="lazy" style="object-position:50% 50%"></div><div><h3>A galaxy arranges itself into a mandala</h3></div></a><a class="card o" href="https://www.youtube.com/watch?v=BQRfiuKiVK4"><div class="pic"><img src="i/vBQRfiuKiVK4.jpg" alt="" loading="lazy" style="object-position:50% 50%"></div><div><h3>A warm mandala comes alive around a black hole</h3></div></a><a class="card o" href="https://www.youtube.com/watch?v=CSXVBwt5WN0"><div class="pic"><img src="i/vCSXVBwt5WN0.jpg" alt="" loading="lazy" style="object-position:50% 40%"></div><div><h3>A thread of light circles a black hole</h3></div></a></div>
+ <h2 class="gap">Stay a little longer</h2><div class="two"><a class="card w" href="https://www.youtube.com/watch?v=h5zvrRh4vpw"><div class="pic"><img src="i/vh5zvrRh4vpw.jpg" alt="" loading="lazy"></div><div><h3>Eleven Worlds Around a Black Hole</h3><p>29 minutes of slow mandalas in 4K.</p></div></a><a class="card w" href="https://www.youtube.com/watch?v=uBJuShUjGJA"><div class="pic"><img src="i/vuBJuShUjGJA.jpg" alt="" loading="lazy"></div><div><h3>10 Minutes to Unwind</h3><p>Autumn leaves and evening sky turn into slow mandalas.</p></div></a></div>
+ <p class="gap"><a class="btn" href="https://www.youtube.com/@FadenshineVisuals">All visuals on YouTube</a></p></div></section>
+<section id="p-experiments"><div class="page"><h1>Things to play with</h1>
+ <div class="exp" style="margin-top:44px"><a href="/push-a-thought/"><img src="i/thought.jpg" alt="Gold and blue threads running between two rings of points around a dark circle" width="960" height="960"></a>
+ <div><h2>Push a thought into a mind</h2><p>A tiny neural network that knows a few sounds. You can see every one of its threads, hear what it hears, and push a thought into it that nobody played.</p><a class="btn" href="/push-a-thought/">Open it</a></div></div>
+ <div class="app gap"><img src="i/photo-orb.jpg" alt="Photo Orb app icon" width="150" height="150"><div><h2>Photo Orb</h2><p style="margin:8px 0 14px;max-width:32em">Choose a favorite photo and it becomes a glass orb that gently sways. Add a greeting and send it as a card. Free to download.</p><a class="btn b" href="https://apps.apple.com/us/app/photo-orb-christmas-cards/id6849547878">See it in the US App Store</a></div></div></div></section>
+<section id="p-log"><div class="page"><h1>Log</h1><p class="lead">What came out, and when.</p><ol class="log"><li><a href="https://www.youtube.com/watch?v=tQNLpsdk4bU"><time datetime="2026-12-29">29 Dec 2026</time><span>Music</span><b>A different take on your favorite sea shanty</b></a></li><li><a href="https://www.youtube.com/watch?v=X3PTzbKcx-g"><time datetime="2026-12-29">29 Dec 2026</time><span>Music</span><b>Grüner Rauch überm Petersdom</b></a></li><li><a href="https://www.youtube.com/watch?v=67HsrAVy8og"><time datetime="2026-12-29">29 Dec 2026</time><span>Visuals</span><b>A crystal garden in copper, deep under water</b></a></li><li><a href="/push-a-thought/"><time datetime="2026-12-29">29 Dec 2026</time><span>Experiment</span><b>Push a thought into a mind</b></a></li><li><a href="https://www.youtube.com/watch?v=gO1v489RkGw"><time datetime="2026-12-28">28 Dec 2026</time><span>Visuals</span><b>A galaxy arranges itself into a mandala</b></a></li><li><a href="https://www.youtube.com/watch?v=uBJuShUjGJA"><time datetime="2026-12-27">27 Dec 2026</time><span>Visuals</span><b>10 Minutes to Unwind</b></a></li><li><a href="https://www.youtube.com/watch?v=1Uiz5EkSLSA"><time datetime="2026-12-24">24 Dec 2026</time><span>Visuals</span><b>A frozen mandala melts into glowing embers</b></a></li><li><a href="https://www.youtube.com/watch?v=h5zvrRh4vpw"><time datetime="2026-12-23">23 Dec 2026</time><span>Visuals</span><b>Eleven Worlds Around a Black Hole</b></a></li><li><a href="https://www.youtube.com/watch?v=JadiFYQuv4s"><time datetime="2026-12-02">2 Dec 2026</time><span>Music</span><b>No Plan, Just Presence</b></a></li><li><a href="https://www.youtube.com/watch?v=32PLGyMvUG0"><time datetime="2026-12-01">1 Dec 2026</time><span>Music</span><b>No Plan, No Safety Net</b></a></li><li><a href="https://www.youtube.com/watch?v=W7GGEOib2Mk"><time datetime="2026-11-29">29 Nov 2026</time><span>Music</span><b>From one riff to all of this</b></a></li></ol></div></section>
+<section id="p-about"><div class="page about"><div><h1>Hi, I’m Marco</h1>
+ <p class="lead">I’m a musician from Germany and I play as Fadenshine.</p>
+ <p style="margin-top:18px">I loop guitar and voice live, together with synthesizers and an instrument I build myself. The visuals grow out of my music and my own photographs: the moon, things under the microscope, whatever I find outside.</p>
+ <p>Nature and technology, crossed, without losing anything of either. That is what I’m looking for in all of it.</p></div>
+ <img src="i/vgX6CuJvwl5I.jpg" alt="Marco playing guitar at home, light trails around him"></div></section>
+<section id="p-legal"><div class="page legal"><h1>Impressum</h1>
+ <p>Angaben nach § 5 Digitale-Dienste-Gesetz (DDG)</p>
+ <p>Marco Meister<br>Röntgenstraße 60<br>95032 Hof<br>Deutschland</p>
+ <p>E-Mail: <a href="mailto:meistermarco@posteo.de">meistermarco@posteo.de</a></p>
+ <h2>Datenschutz</h2>
+ <p>Diese Seite setzt keine Cookies, zählt keine Besucher und lädt nichts von anderen Anbietern nach. Sie liegt bei GitHub Pages (GitHub, Inc., USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie die IP-Adresse, um die Seite auszuliefern und zu schützen (Art. 6 Abs. 1 lit. f DSGVO). Mehr dazu in der <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>. Links zu YouTube, Instagram, TikTok, Twitch und zum App Store führen erst beim Anklicken dorthin.</p>
+ <p>Verantwortlich ist die oben genannte Person. Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung und Widerspruch sowie auf Beschwerde bei einer Datenschutzbehörde.</p>
+ <h2>In English</h2>
+ <p>Legal notice: the provider and contact are named above. This site sets no cookies, counts no visitors and loads nothing from other services. It is hosted on GitHub Pages; GitHub processes technical data such as your IP address to deliver it.</p></div></section>
+</main>
+<footer><a href="https://www.youtube.com/@fadenshine">YouTube, music</a><a href="https://www.youtube.com/@FadenshineVisuals">YouTube, visuals</a><a href="https://www.instagram.com/faden.shine/">Instagram</a><a href="https://www.tiktok.com/@faden.shine">TikTok</a><a href="https://www.twitch.tv/fadenshine">Twitch</a><a href="#legal">Impressum &amp; Datenschutz</a></footer>
+<script>
+{
+const pages=['home','music','visuals','experiments','log','about','legal'];
+let running=()=>{};
+function show(first){
+  let v=location.hash.slice(1);if(!pages.includes(v))v='home';
+  document.body.dataset.v=v;
+  for(const p of pages)document.getElementById('p-'+p).classList.toggle('on',p===v);
+  for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  document.title=v==='home'?'Fadenshine':v==='legal'?'Impressum · Fadenshine':v[0].toUpperCase()+v.slice(1)+' · Fadenshine';
+  if(first!==true)scrollTo(0,0);running();
+}
+addEventListener('hashchange',show);
+
+// Threads: real strings (wave equation), bent around a dark hole by the lens equation
+const c=document.getElementById('faden'),g=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const M=150,INK=[[224,138,95],[242,232,216],[112,178,168],[196,112,122],[232,180,120],[78,140,140]];
+let W,H,R,hx,hy,S=[],t=0,raf=0,seen=true,last=null,next=2;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function size(){
+  const w=c.clientWidth,h=c.clientHeight;if(!w||(w===W&&h===H))return;W=w;H=h;
+  const d=Math.min(devicePixelRatio||1,2);c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);
+  R=Math.min(W*.2,H*.185);const N=Math.round(Math.max(30,Math.min(52,H/17)));
+  S=Array.from({length:N},(_,i)=>({b:(i+.5+rnd(-.28,.28))/N,y:new Float32Array(M),v:new Float32Array(M),k:INK[Math.floor(rnd(0,INK.length))],
+    w:rnd(.7,2.3),a:rnd(.45,.95),p:rnd(0,6.3),f:rnd(.6,1.7),c:rnd(.16,.3)}));
+}
+const mid=()=>{const s=W>820;hx=W*(s?.69:.5)+Math.sin(t*.11)*W*.018;hy=H*(s?.47:.4)+Math.sin(t*.083)*H*.006};
+const base=(s,x)=>s.b*H*1.16-H*.08+Math.sin(x/W*2.2*s.f+s.p+t*.13)*H*.016+Math.sin(x/W*5.1+s.p*2-t*.09)*H*.006;
+function pluck(s,x,f){const m=x/W*(M-1);for(let j=1;j<M-1;j++)s.v[j]+=f*Math.exp(-((j-m)**2)/14)}
+function step(){for(const s of S){const y=s.y,v=s.v;for(let j=1;j<M-1;j++)v[j]=(v[j]+s.c*(y[j-1]+y[j+1]-2*y[j]))*.991;for(let j=1;j<M-1;j++)y[j]+=v[j]}}
+function draw(){
+  mid();
+  const bg=g.createLinearGradient(0,0,W*.4,H);bg.addColorStop(0,'#103538');bg.addColorStop(.55,'#0b2426');bg.addColorStop(1,'#1d161c');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.lineJoin=g.lineCap='round';const wide=W>820,X=[];
+  for(let i=0;i<=300;i++){const a=i/150-1,e=a*.3+a*a*a*.7;X.push(hx+e*(a<0?hx+20:W-hx+20))}
+  for(const s of S){
+    const up=s.b*H*1.16-H*.08<H*(wide?.47:.4)?-1:1;g.beginPath();
+    for(let j=0;j<X.length;j++){
+      const x=X[j],dx=x-hx,m=Math.max(0,Math.min(M-1.001,x/W*(M-1))),i=m|0,f=m-i;let dy=base(s,x)+s.y[i]*(1-f)+s.y[i+1]*f-hy;dy=up*(dy*up+Math.sqrt(dy*dy+R*R*.03))/2;
+      const r=Math.hypot(dx,dy),q=(r+Math.sqrt(r*r+4*R*R))/2/r,u=hx+dx*q,w=hy+dy*q;
+      j?g.lineTo(u,w):g.moveTo(u,w);
+    }
+    const [a,b,d]=s.k,col=o=>`rgba(${a},${b},${d},${o})`,fade=wide?1:Math.max(.16,1-Math.max(0,s.b-.52)*2.6);
+    const l=g.createLinearGradient(0,0,W,0),low=wide&&s.b>.4?.16:.5;
+    l.addColorStop(0,col(s.a*fade*(wide?low:.7)));l.addColorStop(wide?.36:.3,col(s.a*fade*(wide?low+.12:.9)));l.addColorStop(.62,col(s.a*fade));l.addColorStop(1,col(s.a*fade*.75));
+    g.strokeStyle=l;g.lineWidth=s.w;g.stroke();
+  }
+  const o=g.createRadialGradient(hx,hy,R*.9,hx,hy,R*1.03);o.addColorStop(0,'#020707');o.addColorStop(1,'rgba(2,7,7,0)');g.fillStyle=o;g.beginPath();g.arc(hx,hy,R*1.03,0,7);g.fill();
+}
+let then=0;
+function tick(n){raf=0;const dt=Math.min(.05,(n-then)/1000||.016);then=n;t+=dt;
+  if(t>next){next=t+rnd(1.6,4);pluck(S[Math.floor(rnd(0,S.length))],rnd(.1,.9)*W,rnd(-1,1)*1.6)}
+  const k=Math.max(1,Math.round(dt*120));for(let i=0;i<k;i++)step();draw();go()}
+function go(){if(!raf&&seen&&!still&&!document.hidden&&document.body.dataset.v==='home')raf=requestAnimationFrame(tick)}
+c.parentNode.addEventListener('pointermove',e=>{
+  const b=c.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top,dx=px-hx,dy=py-hy,r=Math.hypot(dx,dy)||1,q=Math.max(0,1-R*R/(r*r)),p={x:hx+dx*q,y:hy+dy*q};
+  if(last&&e.timeStamp-last.t<120&&r>R)for(const s of S){const y=base(s,p.x);if((last.y-y)*(p.y-y)<0)pluck(s,p.x,Math.max(-3.4,Math.min(3.4,(p.y-last.y)*.12)))}
+  last={...p,t:e.timeStamp};
+});
+running=()=>{size();if(W)draw();go()};
+const ro=new ResizeObserver(running);ro.observe(c);
+const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting;go()});io.observe(c);
+document.addEventListener('visibilitychange',go);
+size();show(true);
+}
+</script></body></html>
