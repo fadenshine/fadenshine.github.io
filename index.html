@@ -32,6 +32,8 @@ nav a:hover::after,nav a[aria-current]::after{transform:scaleX(1)}
 .gap{margin-top:clamp(44px,6vw,80px)}
 .hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+/* Finger: oben zupfen, unten scrollen */
+.zupf{position:absolute;inset:0 0 auto;height:60%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .say{position:absolute;left:var(--g);bottom:clamp(36px,9vh,96px);max-width:min(560px,calc(100% - 36px));pointer-events:none}
 .say h1{font-size:clamp(50px,8vw,104px)}.say p{font-size:clamp(19px,1.8vw,24px);line-height:1.4;margin-top:14px;max-width:24em}
 .go{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;pointer-events:auto}
@@ -68,7 +70,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-underline-o
 <nav aria-label="Main"><a href="#music">Music</a><a href="#visuals">Visuals</a><a href="#experiments">Experiments</a><a href="#log">Log</a><a href="#about">About</a></nav></header>
 <main>
 <section id="p-home" class="on">
- <div class="hero"><canvas id="faden" aria-hidden="true"></canvas>
+ <div class="hero"><canvas id="faden" aria-hidden="true"></canvas><div class="zupf" aria-hidden="true"></div>
   <div class="say"><h1>Fadenshine</h1><p>Songs from nothing. Guitar, voice and loops, and the worlds that grow out of them.</p>
   <div class="go"><a class="btn" href="#music">Listen</a><a class="btn b" href="#visuals">Drift away</a></div></div></div>
  <div class="page" style="padding-top:clamp(48px,7vw,96px)"><div class="three"><a class="card w" href="https://www.youtube.com/watch?v=QQ3IY-tDSOE"><div class="pic"><img src="i/vQQ3IY-tDSOE.jpg" alt="" loading="lazy"></div><div><h3>Songs from nothing – tonight the windows play along</h3><p>Live looping</p></div></a><a class="card o" href="#experiments"><div class="pic"><img src="i/thought.jpg" alt="" loading="lazy"></div><div><h3>Push a thought into a mind</h3><p>An experiment you can play with</p></div></a><a class="card o" href="https://www.youtube.com/watch?v=B4Ybbff7UT8"><div class="pic"><img src="i/vB4Ybbff7UT8.jpg" alt="" loading="lazy" style="object-position:50% 50%"></div><div><h3>A sphere sinks, rises and sends waves through water</h3><p>Visuals</p></div></a></div></div>
@@ -119,7 +121,7 @@ addEventListener('hashchange',show);
 // Threads: real strings (wave equation), bent around a dark hole by the lens equation
 const c=document.getElementById('faden'),g=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const M=150,INK=[[224,138,95],[242,232,216],[112,178,168],[196,112,122],[232,180,120],[78,140,140]];
-let W,H,R,hx,hy,S=[],t=0,raf=0,seen=true,last=null,next=2;
+let W,H,R,hx,hy,S=[],t=0,raf=0,seen=true,next=2;const fingers=new Map();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function size(){
   const w=c.clientWidth,h=c.clientHeight;if(!w||(w===W&&h===H))return;W=w;H=h;
@@ -130,7 +132,8 @@ function size(){
 }
 const mid=()=>{const s=W>820;hx=W*(s?.69:.5)+Math.sin(t*.11)*W*.018;hy=H*(s?.47:.4)+Math.sin(t*.083)*H*.006};
 const base=(s,x)=>s.b*H*1.16-H*.08+Math.sin(x/W*2.2*s.f+s.p+t*.13)*H*.016+Math.sin(x/W*5.1+s.p*2-t*.09)*H*.006;
-function pluck(s,x,f){const m=x/W*(M-1);for(let j=1;j<M-1;j++)s.v[j]+=f*Math.exp(-((j-m)**2)/14)}
+function pluck(s,x,f){const m=x/W*(M-1),b=14*Math.min(5,Math.max(1,(900/W)**2));for(let j=1;j<M-1;j++)s.v[j]+=f*Math.exp(-((j-m)**2)/b)}
+const side=s=>s.b*H*1.16-H*.08<H*(W>820?.47:.4)?-1:1,soft=(d,up)=>up*(d*up+Math.sqrt(d*d+R*R*.03))/2;
 function step(){for(const s of S){const y=s.y,v=s.v;for(let j=1;j<M-1;j++)v[j]=(v[j]+s.c*(y[j-1]+y[j+1]-2*y[j]))*.991;for(let j=1;j<M-1;j++)y[j]+=v[j]}}
 function draw(){
   mid();
@@ -138,9 +141,9 @@ function draw(){
   g.lineJoin=g.lineCap='round';const wide=W>820,X=[];
   for(let i=0;i<=300;i++){const a=i/150-1,e=a*.3+a*a*a*.7;X.push(hx+e*(a<0?hx+20:W-hx+20))}
   for(const s of S){
-    const up=s.b*H*1.16-H*.08<H*(wide?.47:.4)?-1:1;g.beginPath();
+    const up=side(s);g.beginPath();
     for(let j=0;j<X.length;j++){
-      const x=X[j],dx=x-hx,m=Math.max(0,Math.min(M-1.001,x/W*(M-1))),i=m|0,f=m-i;let dy=base(s,x)+s.y[i]*(1-f)+s.y[i+1]*f-hy;dy=up*(dy*up+Math.sqrt(dy*dy+R*R*.03))/2;
+      const x=X[j],dx=x-hx,m=Math.max(0,Math.min(M-1.001,x/W*(M-1))),i=m|0,f=m-i;let dy=base(s,x)+s.y[i]*(1-f)+s.y[i+1]*f-hy;dy=soft(dy,up);
       const r=Math.hypot(dx,dy),q=(r+Math.sqrt(r*r+4*R*R))/2/r,u=hx+dx*q,w=hy+dy*q;
       j?g.lineTo(u,w):g.moveTo(u,w);
     }
@@ -156,11 +159,22 @@ function tick(n){raf=0;const dt=Math.min(.05,(n-then)/1000||.016);then=n;t+=dt;
   if(t>next){next=t+rnd(1.6,4);pluck(S[Math.floor(rnd(0,S.length))],rnd(.1,.9)*W,rnd(-1,1)*1.6)}
   const k=Math.max(1,Math.round(dt*120));for(let i=0;i<k;i++)step();draw();go()}
 function go(){if(!raf&&seen&&!still&&!document.hidden&&document.body.dataset.v==='home')raf=requestAnimationFrame(tick)}
-c.parentNode.addEventListener('pointermove',e=>{
-  const b=c.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top,dx=px-hx,dy=py-hy,r=Math.hypot(dx,dy)||1,q=Math.max(0,1-R*R/(r*r)),p={x:hx+dx*q,y:hy+dy*q};
-  if(last&&e.timeStamp-last.t<120&&r>R)for(const s of S){const y=base(s,p.x);if((last.y-y)*(p.y-y)<0)pluck(s,p.x,Math.max(-3.4,Math.min(3.4,(p.y-last.y)*.12)))}
-  last={...p,t:e.timeStamp};
+// Finger or mouse, mapped back through the lens. Inside the hole every thread is still to come.
+function at(e){const b=c.getBoundingClientRect(),dx=e.clientX-b.left-hx,dy=e.clientY-b.top-hy,r=Math.hypot(dx,dy)||1,q=Math.max(0,1-R*R/(r*r));
+  return{x:q?hx+dx*q:hx,y:q?hy+dy*q:hy,t:e.timeStamp,in:!q}}
+const lies=(s,x)=>hy+soft(base(s,x)-hy,side(s)),box=c.parentNode;
+box.addEventListener('pointerdown',e=>{
+  const p=at(e);fingers.set(e.pointerId,p);if(p.in||e.target.closest('a'))return;
+  let n=null,m=30;for(const s of S){const d=Math.abs(lies(s,p.x)-p.y);if(d<m){m=d;n=s}}
+  if(n)pluck(n,p.x,1.8);
 });
+box.addEventListener('pointermove',e=>{
+  const p=at(e),o=fingers.get(e.pointerId);
+  if(o&&(e.pointerType!=='mouse'||p.t-o.t<120)){const d=p.y-o.y,f=Math.sign(d)*Math.max(1,Math.min(3.4,Math.abs(d)*.12));
+    for(const s of S){const y=lies(s,p.x);if((o.y-y)*(p.y-y)<0)pluck(s,p.x,f)}}
+  fingers.set(e.pointerId,p);
+});
+for(const n of ['pointerup','pointercancel','pointerleave'])box.addEventListener(n,e=>fingers.delete(e.pointerId));
 running=()=>{size();if(W)draw();go()};
 const ro=new ResizeObserver(running);ro.observe(c);
 const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting;go()});io.observe(c);
