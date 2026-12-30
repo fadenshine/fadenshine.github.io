@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bounce · Fadenshine</title>
+<meta name="description" content="Watch the first colours of the universe come up, and send a loop through a time mirror.">
+<meta name="theme-color" content="#0b2426">
+<link rel="stylesheet" href="/farben.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b2426'/%3E%3Cg fill='none' stroke-width='1.8'%3E%3Cpath d='M0 5C10 8 13 14 16 14M0 27C10 24 13 18 16 18M0 16h16' stroke='%23f2e8d8'/%3E%3Cpath d='M16 14c3 0 6-6 16-9M16 18c3 0 6 6 16 9M16 16h16' stroke='%23e08a5f'/%3E%3C/g%3E%3C/svg%3E">
+<script>
+/* Take-away list. Empty list: the section does not appear. */
+const MITNEHMEN = [
+  { titel: 'The echo above 100 percent',
+    satz: 'Open up a delay so far that it grows louder by itself, about 120 percent. Tap once quietly, and twelve echoes later tap once clearly louder. In the end the quiet, early tap is the louder one.',
+    wofuer: 'a piece in which the first, barely audible note decides everything. Careful: speakers down, headphones off, a limiter on the master.',
+    stand: 'only calculated, not tried yet.' },
+  { titel: 'The stretch looper',
+    satz: 'Let a loop drop to half speed every round and quietly play something new on top. What you play sinks an octave lower round by round, until all octaves sound equally strong.',
+    wofuer: 'a carpet of sound made only of your own playing. It might work with pictures too: stretch them to double size every round and add only fine grain.',
+    stand: 'the sound has been calculated, but nobody has heard it. The part with the pictures is only an idea.' },
+  { titel: 'The pendulum at the kitchen table',
+    satz: 'Run a metre of thread through a smooth eyelet and hang a heavy nut on it. Pull it five centimetres to the side, let go, and calmly pull the thread in by 15 centimetres five times, at about 2.0, then 3.9, 5.5, 7.0 and 8.3 seconds after letting go. Do it again with the same timing, but let go of the nut half a second later. The first time it ends up hanging almost still, the second time it swings about five times as far. Only the moment decides.',
+    stand: 'only simulated on a computer, not tried yet.' },
+];
+</script>
+<style>
+:root{color-scheme:dark;--petrol:#0b2426;--tief:#071718;--pflaume:#2b1820;--kupfer:#e08a5f;--creme:#f2e8d8;--sanft:#b9c2ba;--knauf:30px;
+  --rand:max(5vw,18px,calc(50vw - 680px),env(safe-area-inset-left),env(safe-area-inset-right))}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:var(--petrol)}
+body{margin:0;background:var(--petrol);color:var(--creme);font:400 18px/1.55 Jost,"Avenir Next",Futura,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}h1,h2,h3{font-weight:500;text-wrap:balance}
+h1{font-size:clamp(68px,12vw,168px);line-height:.95;letter-spacing:-.025em;margin-left:-.04em}
+h2{font-size:clamp(38px,5.4vw,68px);line-height:1.02;letter-spacing:-.015em}
+h3{font-size:20px;line-height:1.25}
+a{color:inherit}canvas{display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--kupfer);outline-offset:4px;border-radius:4px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+section{position:relative;padding:clamp(72px,9vw,128px) var(--rand) clamp(80px,10vw,140px)}
+.lead{font-size:clamp(19px,1.8vw,23px);line-height:1.45;max-width:34em;margin-top:18px;color:#e2dccd}
+.klein{font-size:16px;line-height:1.5;color:var(--sanft);max-width:44em}
+.knoepfe{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:30px;background:var(--kupfer);color:#21100a;text-decoration:none;font-weight:500;transition:background-color .25s;-webkit-tap-highlight-color:transparent}
+.btn.b{background:rgba(7,23,24,.72);color:var(--creme);box-shadow:inset 0 0 0 1.5px rgba(242,232,216,.55)}
+.btn.gross{min-height:60px;padding:0 36px;font-size:20px;min-width:172px}
+@media(hover:hover){.btn:hover{background:#f3a77f}.btn.b:hover{background:#16403f}}
+.leise{min-height:44px;text-decoration:underline;text-decoration-color:var(--kupfer);text-decoration-thickness:2px;text-underline-offset:6px;padding:0 6px;transition:opacity .4s,visibility .4s}.weg{opacity:0;visibility:hidden}
+
+/* Kopf */
+.kopf{position:relative;overflow:hidden;padding:clamp(250px,37vh,390px) var(--rand) clamp(52px,7vw,92px)}
+.kopf canvas{position:absolute;inset:0;width:100%;height:100%}
+.kopf>:not(canvas){position:relative}.kopf .lead{max-width:27em}.kopf .knoepfe{margin-top:30px}
+
+/* Der erste Farbaufgang: rundum neutrales Schwarz */
+#aufgang{background:#000;color:#ece9e4}#aufgang .lead{color:#d9d6d1}#aufgang .klein{color:#a9a7a3}
+.streifen{position:relative;margin:clamp(34px,4.5vw,60px) calc(-1*var(--rand)) 0;height:clamp(120px,15vw,210px)}
+.streifen canvas{width:100%;height:100%}
+.streifen span{position:absolute;bottom:12px;left:var(--rand);font-size:16px;line-height:1;color:#cfccc7;font-variant-numeric:tabular-nums}
+.streifen span+span{left:auto;right:var(--rand);color:#04101f}
+.neben{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center;margin-top:28px}.neben p{flex:1 1 17em;max-width:32em}
+.spalten{display:grid;grid-template-columns:1fr 1fr;gap:18px clamp(28px,5vw,80px);margin-top:clamp(36px,4vw,56px)}.spalten p{max-width:32em}
+#aufgang>.klein{margin-top:26px}
+
+/* Dein Loop */
+#loop{background:var(--petrol);transition:background-color .7s;padding-top:clamp(48px,5vw,72px)}#loop[data-b=halb]{background:var(--pflaume)}
+#loop[data-b=halb] .btn.b{background:rgba(20,9,14,.6)}
+.wahl{display:flex;flex-wrap:wrap;gap:2px 40px;margin-top:clamp(20px,2.4vw,34px)}
+.wahl label,.umschalter label{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wahl input,.umschalter input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.wahl span{display:flex;align-items:center;min-height:50px;font-size:clamp(22px,2.3vw,30px);font-weight:500;line-height:1.1;color:var(--sanft);transition:color .35s;position:relative}
+.wahl span::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:3px;border-radius:2px;background:var(--kupfer);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.wahl input:checked+span{color:var(--creme)}.wahl input:checked+span::after{transform:scaleX(1)}
+.wahl input:focus-visible+span,.umschalter input:focus-visible+span{outline:3px solid var(--kupfer);outline-offset:4px}.wahl input:focus-visible+span{border-radius:4px}
+.stapel{display:grid;margin-top:16px}.stapel>*{grid-area:1/1;transition:opacity .4s,visibility .4s}.stapel>p{max-width:38em}
+[data-b=spiegel] .fuer-halb,[data-b=halb] .fuer-spiegel{opacity:0;visibility:hidden}
+.bild{position:relative;height:clamp(196px,min(25vw,33vh),330px);margin-top:clamp(20px,1.8vw,26px);touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.bild canvas{position:absolute;inset:0;width:100%;height:100%}
+.hier{position:absolute;left:50%;top:0;bottom:0;padding:0 0 0 12px;font-size:16px;line-height:1;color:var(--creme);white-space:nowrap;border-left:1px solid rgba(242,232,216,.45);transition:opacity .4s;pointer-events:none}
+[data-b=halb] .hier,[data-art=zugleich] .hier{opacity:0}
+#marke{position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--creme);pointer-events:none;will-change:transform}
+#marke::after{content:"";position:absolute;left:-7px;bottom:-8px;width:16px;height:16px;border-radius:50%;background:var(--creme)}
+.legende{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;margin-top:14px;font-size:16px}
+.legende span+span{order:3;color:#9db4ff;transition:color .7s}[data-b=halb] .legende span+span{color:var(--kupfer)}
+.legende small{order:2;font-size:16px;color:var(--sanft)}
+.steuer{margin-top:22px}#quelle{margin-top:14px;display:flex;flex-wrap:wrap;gap:0 8px;max-width:none}#quelle span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(100%,32em)}
+.melden{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;color:var(--creme)}.melden button{flex:none}#meldung{overflow-wrap:anywhere}
+
+.regler{margin-top:clamp(2px,.8vw,12px)}#runde{min-width:232px}#um{min-width:214px}
+.schieber .wert,.wert{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-weight:500;line-height:1.3}
+.wert output{font-weight:400;color:#e2dccd;font-variant-numeric:tabular-nums;white-space:nowrap}
+.haupt .wert{font-size:clamp(22px,2.2vw,28px)}.haupt .wert b{font-weight:500;color:var(--creme);font-size:1.5em;margin-right:.25em}
+.bahn{position:relative;height:54px;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;--p:0}
+.bahn input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.bahn i{position:absolute;top:50%;left:0;height:2px;margin-top:-1px;border-radius:2px;pointer-events:none}
+.linie{right:0;background:rgba(242,232,216,.32)}
+.voll{width:calc(var(--knauf)/2 + var(--p)*(100% - var(--knauf)));background:var(--kupfer);transition:width .1s ease-out}
+.bahn .knauf{width:var(--knauf);height:var(--knauf);margin-top:calc(var(--knauf)/-2);border-radius:50%;background:var(--kupfer);left:calc(var(--p)*(100% - var(--knauf)));transition:left .1s ease-out,background-color .25s}
+.haupt{--knauf:40px}.haupt .bahn{height:64px}
+.bahn.sanft .voll,.bahn.sanft .knauf{transition-duration:.7s}
+.bahn:hover .knauf,.zieht .knauf{background:#f3a77f}
+.bahn:not(.hand) input:focus-visible~.knauf{outline:3px solid var(--creme);outline-offset:4px}
+.skala{display:flex;justify-content:space-between;padding:0 calc(var(--knauf)/2);font-size:16px;line-height:1.2;color:var(--sanft)}
+.skala span{width:0;display:flex;justify-content:center;white-space:nowrap}
+.haupt>.klein{margin-top:14px}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,3vw,40px) clamp(28px,5vw,80px);margin-top:clamp(30px,3.4vw,48px)}
+.umschalter{display:inline-flex;border-radius:30px;box-shadow:inset 0 0 0 1.5px rgba(242,232,216,.4);margin-bottom:12px;max-width:100%}
+.umschalter span{display:flex;align-items:center;min-height:48px;padding:0 22px;border-radius:30px;font-weight:500;color:var(--sanft);transition:background-color .3s,color .3s;white-space:nowrap}
+.umschalter input:checked+span{background:var(--creme);color:#14201f}
+.ehrlich{margin-top:clamp(30px,3.4vw,48px)}
+.zahl{--z:clamp(96px,14vw,200px);--k:1;font-size:calc(var(--z)*min(1,5.1/var(--k)));line-height:calc(.95*var(--z));font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:8px 0 6px -.04em;white-space:nowrap;transition:font-size .35s ease-out}
+.zahl small{font-size:.42em;line-height:0;letter-spacing:0;margin-left:.12em;color:var(--sanft)}
+.strecke{position:relative;height:26px;margin:0 8px}.strecke i{position:absolute;top:50%}.strecke .linie{left:0;right:0;height:2px;margin-top:-1px}
+.strecke b{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--kupfer);transition:left .5s cubic-bezier(.2,.7,.2,1)}
+.runden .skala{padding:0 8px}.ohne{margin-top:14px;color:#e2dccd}
+.runden>div>.knoepfe{gap:8px 22px}.runden .schieber{margin:26px 0 22px}.runden .knoepfe+.klein{margin-top:12px}
+.zieldrauf::after{content:"Drop it";position:fixed;inset:12px;border:2px dashed var(--kupfer);border-radius:20px;background:rgba(7,23,24,.86);display:grid;place-items:center;font-size:clamp(28px,4vw,48px);font-weight:500;pointer-events:none;z-index:30}
+
+/* Zum Mitnehmen */
+#mitnehmen{background:var(--tief)}#mitnehmen ul{list-style:none;margin-top:clamp(28px,3vw,44px);max-width:980px}
+#mitnehmen li{display:grid;grid-template-columns:1fr 1.25fr;gap:4px clamp(24px,4vw,60px);padding:22px 0;border-bottom:1px solid rgba(242,232,216,.2)}
+#mitnehmen li:first-child{border-top:1px solid rgba(242,232,216,.2)}#mitnehmen h3{font-size:22px;grid-row:span 3}#mitnehmen li .klein{margin-top:4px}
+
+/* Film */
+#film{position:fixed;inset:0;z-index:60;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;cursor:none;opacity:1;transition:opacity .35s}
+#film.auf{opacity:0}#film canvas{position:absolute;inset:0;width:100%;height:100%}
+#film p,#film button{position:absolute;opacity:0;transition:opacity .8s,color 1.2s;color:#f2e8d8}
+#film p{left:max(22px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));font-size:17px}#film p b{font-weight:500;font-variant-numeric:tabular-nums}
+#film button{right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));min-height:48px;padding:0 14px;font-size:17px;pointer-events:none}
+#film.hell p,#film.hell button{color:#071718}
+#film.zeig{cursor:default}#film.zeig p,#film.zeig button,#film button:focus-visible{opacity:1}#film.zeig button,#film button:focus-visible{pointer-events:auto}
+
+@media(max-width:820px){.spalten,.zwei,#mitnehmen li{grid-template-columns:1fr}.runden{gap:22px}}
+@media(max-width:560px){body{font-size:17px}.kopf{padding-top:clamp(200px,34svh,300px)}.kopf .btn{width:100%}
+  #loop{padding-top:34px}#loop .lead,.wahl,.wahl+.stapel{margin-top:10px}.bild{height:180px;margin-top:16px}.legende{margin-top:12px}.steuer{margin-top:16px}.melden{flex-wrap:wrap;gap:0;margin-top:8px}#meldung{width:100%;min-height:3em}#art-text{min-height:3em}
+  .steuer .gross{width:100%}.steuer .b{flex:1 1 auto;padding:0 12px;font-size:16px}.legende small{order:4;width:100%}.umschalter{display:flex}.umschalter label{flex:1}.umschalter span{justify-content:center;padding:0 10px}
+  .runden .gross{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::after{transition:none!important}}
+
+section{scroll-margin-top:var(--kopf,0px)}
+</style>
+</head>
+<body>
+<script src="/kopf.js"></script>
+<main id="seite">
+
+<header class="kopf">
+  <canvas id="taille" aria-hidden="true"></canvas>
+  <h1>Bounce</h1>
+  <p class="lead">What if something collapses, and then comes back out? Something to watch, to hear and to play.</p>
+  <p class="knoepfe"><a class="btn" href="#loop">Bounce a loop</a><a class="btn b" href="#aufgang">Watch the first colours</a></p>
+</header>
+
+<section id="aufgang">
+  <h2>The first colours</h2>
+  <p class="lead">In the very beginning the universe was so full of charged particles that visible light could not set off. About 21½ minutes after the Big Bang, violet was free to travel for the first time, then blue and green. Three and a half minutes later even the deepest red had joined in.</p>
+  <div class="streifen"><canvas id="streifen" role="img" aria-label="The whole sequence from left to right: black, deep violet, blue, and finally a bright, cool blue"></canvas><span>21:31</span><span>25:01</span></div>
+  <div class="neben">
+    <button class="btn" id="film-an" type="button">Watch full screen</button>
+    <p>Three and a half minutes in real time. For almost a minute it stays black. There is no sound. That part is yours to play.</p>
+  </div>
+  <div class="spalten">
+    <p>Every new colour joined the ones before it, so it does not end in red. And because a glow that hot gives off far more blue light than red, it turns into a bright, cool blue. It happened everywhere at once, with no horizon. That is why the film is one single field of colour.</p>
+    <p>The light did not get far: a hair’s breadth, then it was swallowed and new light followed. It took about 48 minutes until it got as far as one metre.</p>
+  </div>
+  <p class="klein">This is calculated, not measured. Nobody could have seen anything there, it was that hot and bright. The film shows which colours were already free to travel and how strongly, not a view. The brightness is turned down by a fixed amount, as on a camera. Your screen cannot fully show violet and the strongest blue; in the calculation they are far more saturated.</p>
+</section>
+
+<section id="loop" data-b="spiegel" data-art="hin">
+  <h2>Your loop</h2>
+  <p class="lead">Take the example or something of your own.</p>
+
+  <div class="wahl" role="radiogroup" aria-label="What happens to your loop">
+    <label><input type="radio" name="b" value="spiegel" checked><span>The time mirror</span></label>
+    <label><input type="radio" name="b" value="halb"><span>Half plus half makes eighty</span></label>
+  </div>
+
+  <div class="stapel">
+    <p class="fuer-spiegel">If something collapses and bounces, some of the waves in spacetime come back out in reverse. Low ones louder than before, high ones hardly at all.</p>
+    <p class="fuer-halb">Lay your loop’s own reversal over it, at half level (6 dB quieter). Then do it again with the result.</p>
+  </div>
+
+  <div class="bild" id="bild" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <canvas aria-hidden="true"></canvas>
+    <span class="hier" aria-hidden="true">this is the bounce</span>
+    <i id="marke" aria-hidden="true"></i>
+  </div>
+  <p class="legende"><span>forwards</span><span>backwards</span><small>Long waves are low notes, short ones are high.</small></p>
+
+  <div class="knoepfe steuer">
+    <button class="btn gross" id="spiel" type="button">Play</button>
+    <button class="btn b" id="laden" type="button">Load your own sound</button>
+    <button class="btn b" id="sichern" type="button">Save as WAV</button>
+    <input type="file" id="datei" hidden accept="audio/*,.wav,.aif,.aiff,.m4a,.mp3,.flac,.caf" aria-label="Choose a sound file">
+  </div>
+  <p class="klein" id="quelle"><span id="quelle-text">Plucking the example.</span><span>Your sound stays on this device.</span></p>
+  <div class="klein melden"><p id="meldung" role="status"></p><button class="leise weg" id="zurueck" type="button">Back to the example</button></div>
+
+  <div class="stapel regler">
+    <div class="fuer-spiegel" id="regler-spiegel">
+      <div class="schieber haupt">
+        <p class="wert"><label for="ton">Mirror note</label><output for="ton" id="ton-wert"><b>E♭4</b> 311 Hz</output></p>
+        <div class="bahn"><input type="range" id="ton" min="0" max="72" step="1" value="30"><i class="linie"></i><i class="voll"></i><i class="knauf"></i></div>
+        <p class="skala" aria-hidden="true"><span>A1</span><span>A2</span><span>A3</span><span>A4</span><span>A5</span><span>A6</span><span>A7</span></p>
+        <p class="klein">This note comes back about as loud as it went in. Everything lower comes back louder, everything higher quieter.</p>
+      </div>
+      <div class="zwei">
+        <div class="schieber">
+          <p class="wert"><label for="wucht">Weight of the lows</label><output for="wucht" id="wucht-wert">9 dB</output></p>
+          <div class="bahn"><input type="range" id="wucht" min="3" max="12" step="1" value="9"><i class="linie"></i><i class="voll"></i><i class="knauf"></i></div>
+          <p class="klein">The lows come back louder by this much at most.</p>
+        </div>
+        <div>
+          <div class="umschalter" role="radiogroup" aria-label="How the echo comes">
+            <label><input type="radio" name="art" value="hin" checked><span>There and back</span></label>
+            <label><input type="radio" name="art" value="zugleich"><span>On top</span></label>
+          </div>
+          <p class="klein" id="art-text">First your loop, then its mirror image. Exactly twice as long.</p>
+        </div>
+      </div>
+      <p class="klein ehrlich">Calculated: how loud and how shifted each pitch comes back. Designed: that the mirror note sits where you can hear it. Until you turn it, it is set so that your loop comes back at roughly the same loudness. Also designed: the limit for the lows, the soft seams and the threads in the picture. Time mirrors for water waves and radio waves really exist in the lab, that has been measured. That a collapse bounces is a model. Nobody has measured it in the sky yet.</p>
+    </div>
+
+    <div class="fuer-halb" id="regler-halb" inert>
+      <div class="zwei runden">
+        <div>
+          <p class="wert"><span>Backwards compared with forwards</span></p>
+          <p class="zahl"><output id="prozent">0</output><small>%</small></p>
+          <div class="strecke" id="strecke" aria-hidden="true"><i class="linie"></i></div>
+          <p class="skala" aria-hidden="true"><span>0</span><span>50</span><span>100</span></p>
+          <p class="ohne" id="ohne">So far it is only your loop.</p>
+        </div>
+        <div>
+          <p class="knoepfe"><button class="btn gross" id="runde" type="button">One round</button><button class="leise weg" id="vorn" type="button">Start over</button></p>
+          <div class="schieber">
+            <p class="wert"><label for="dazu">How loud the reversal is added</label><output for="dazu" id="dazu-wert">50 %</output></p>
+            <div class="bahn"><input type="range" id="dazu" min="0" max="95" step="1" value="50"><i class="linie"></i><i class="voll"></i><i class="knauf"></i></div>
+            <p class="klein">Applies from the next round.</p>
+          </div>
+          <p class="knoepfe"><button class="btn b" id="um" type="button">Hear it backwards</button></p>
+          <p class="klein">At 50 percent the loop sounds almost the same forwards and backwards after four rounds.</p>
+        </div>
+      </div>
+      <p class="klein ehrlich">With the slider at 50, backwards is at 80 percent after two rounds, not at 100, because reversed twice is forwards again. Einstein adds speeds in exactly this way: half plus half the speed of light makes 80 percent, and you never reach 100. It is the same calculation, not the same cause. It only works if the whole loop is always reversed at the same point and nothing clips. If you play something new in between, the numbers no longer hold. The only designed parts here are the loudness, which is readjusted after every round, and a soft seam at the end of the loop.</p>
+    </div>
+  </div>
+</section>
+
+<section id="mitnehmen" hidden>
+  <h2>To take away</h2>
+  <ul></ul>
+</section>
+</main>
+
+<div id="film" role="dialog" aria-modal="true" aria-label="The first colours" hidden>
+  <p id="film-uhr"><b>21:31</b> after the Big Bang</p>
+  <button id="film-aus" type="button">Close</button>
+</div>
+
+<script id="kern">
+/* RECHENKERN. Kein Zugriff auf die Seite: läuft im Fenster, im Nebenprozess (Worker) und in Node. Alles hängt an Abprall. */
+(function (G) {
+'use strict';
+const A = G.Abprall = G.Abprall || {};
+const SPITZE = A.SPITZE = Math.pow(10, -1.5 / 20);        // -1,5 dBFS
+A.TIEFENSPERRE = 28;                                       // Hz, gestaltet
+A.NAHT = 0.02;                                             // s, gestaltet
+
+/* ---- Tabelle des Zeitspiegels: r = Tonhöhe / Spiegelton, a vorwärts, b rückwärts, pa Phase vorwärts ---- */
+const T = {"r":[0.0055532,0.0058482,0.006159,0.0064862,0.0068308,0.0071937,0.0075759,0.0079784,0.0084023,0.0088487,0.0093188,0.0098139,0.010335,0.010884,0.011463,0.012072,0.012713,0.013388,0.0141,0.014849,0.015638,0.016469,0.017344,0.018265,0.019235,0.020257,0.021334,0.022467,0.023661,0.024918,0.026242,0.027636,0.029104,0.03065,0.032279,0.033994,0.0358,0.037702,0.039705,0.041814,0.044036,0.046375,0.048839,0.051434,0.054167,0.057045,0.060075,0.063267,0.066628,0.070168,0.073896,0.077822,0.081957,0.086311,0.090897,0.095726,0.10081,0.10617,0.11181,0.11775,0.124,0.13059,0.13753,0.14484,0.15253,0.16064,0.16917,0.17816,0.18763,0.19759,0.20809,0.21915,0.23079,0.24305,0.25596,0.26956,0.28389,0.29897,0.31485,0.33158,0.3492,0.36775,0.38729,0.40786,0.42953,0.45235,0.47639,0.5017,0.52835,0.55642,0.58598,0.61712,0.6499,0.68443,0.72079,0.75909,0.79942,0.84189,0.88662,0.93373,0.98333,1.0356,1.0906,1.1485,1.2096,1.2738,1.3415,1.4128,1.4878,1.5669,1.6501,1.7378,1.8301,1.9274,2.0298,2.1376,2.2512,2.3708,2.4967,2.6294,2.7691,2.9162,3.0711,3.2343,3.4061,3.5871,3.7777,3.9784,4.1897,4.4123,4.6467,4.8936,5.1536,5.4274,5.7158,6.0194,6.3392,6.676,7.0307,7.4043],"a":[252.31,239.58,227.49,216.01,205.12,194.77,184.94,175.61,166.75,158.34,150.35,142.77,135.56,128.72,122.23,116.06,110.21,104.65,99.367,94.354,89.593,85.073,80.781,76.705,72.835,69.16,65.67,62.356,59.21,56.222,53.385,50.691,48.133,45.704,43.397,41.207,39.127,37.152,35.277,33.496,31.805,30.199,28.674,27.226,25.851,24.545,23.305,22.128,21.009,19.948,18.939,17.982,17.072,16.208,15.388,14.609,13.87,13.167,12.5,11.866,11.264,10.693,10.15,9.6339,9.1441,8.6788,8.2369,7.8171,7.4184,7.0396,6.6798,6.338,6.0134,5.705,5.4121,5.1338,4.8696,4.6186,4.3803,4.154,3.9392,3.7353,3.5418,3.3583,3.1843,3.0194,2.8632,2.7154,2.5755,2.4434,2.3187,2.2013,2.0907,1.9869,1.8896,1.7986,1.7139,1.6351,1.5622,1.4949,1.4333,1.3769,1.3258,1.2797,1.2384,1.2016,1.1691,1.1407,1.116,1.0948,1.0767,1.0615,1.0487,1.0382,1.0296,1.0227,1.0172,1.0128,1.0095,1.0069,1.0049,1.0035,1.0024,1.0016,1.0011,1.0007,1.0005,1.0003,1.0002,1.0001,1.0001,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"b":[252.3,239.58,227.49,216.01,205.11,194.77,184.94,175.61,166.75,158.34,150.35,142.76,135.56,128.72,122.23,116.06,110.2,104.64,99.362,94.349,89.588,85.067,80.775,76.698,72.828,69.152,65.662,62.348,59.202,56.213,53.376,50.681,48.123,45.693,43.386,41.195,39.114,37.139,35.262,33.481,31.789,30.182,28.656,27.207,25.831,24.525,23.284,22.105,20.986,19.922,18.913,17.954,17.043,16.178,15.356,14.575,13.833,13.129,12.46,11.824,11.22,10.646,10.1,9.5819,9.0893,8.621,8.176,7.7529,7.3507,6.9682,6.6045,6.2586,5.9296,5.6167,5.3189,5.0355,4.7658,4.5091,4.2646,4.0318,3.8102,3.599,3.3977,3.206,3.0232,2.849,2.6829,2.5245,2.3735,2.2294,2.092,1.961,1.836,1.7169,1.6033,1.495,1.3919,1.2936,1.2002,1.1112,1.0268,0.94655,0.87051,0.7985,0.73042,0.66617,0.60565,0.54878,0.49545,0.4456,0.39912,0.35594,0.31597,0.27911,0.24527,0.21433,0.1862,0.16076,0.13788,0.11742,0.099266,0.083259,0.069256,0.057103,0.046647,0.037732,0.030206,0.023917,0.018719,0.014473,0.011046,0.0083163,0.0061717,0.0045111,0.0032449,0.002295,0.0015945,0.0010871,0.0007267,0.00047571],"pa":[1.5685,1.5684,1.5683,1.5682,1.568,1.5679,1.5677,1.5675,1.5674,1.5672,1.567,1.5668,1.5666,1.5664,1.5661,1.5659,1.5656,1.5653,1.5651,1.5647,1.5644,1.5641,1.5637,1.5634,1.563,1.5625,1.5621,1.5616,1.5612,1.5606,1.5601,1.5595,1.5589,1.5583,1.5576,1.5569,1.5562,1.5554,1.5546,1.5537,1.5528,1.5519,1.5508,1.5498,1.5487,1.5475,1.5462,1.5449,1.5435,1.5421,1.5405,1.5389,1.5372,1.5353,1.5334,1.5314,1.5293,1.527,1.5246,1.5221,1.5194,1.5166,1.5137,1.5105,1.5072,1.5036,1.4999,1.4959,1.4917,1.4872,1.4824,1.4774,1.472,1.4663,1.4602,1.4537,1.4467,1.4393,1.4314,1.423,1.4139,1.4042,1.3939,1.3827,1.3708,1.358,1.3443,1.3296,1.3138,1.2968,1.2786,1.2591,1.2382,1.2159,1.192,1.1666,1.1396,1.1111,1.0809,1.0492,1.0161,0.9816,0.9459,0.9092,0.8718,0.8338,0.7956,0.7574,0.7196,0.6823,0.6459,0.6106,0.5765,0.5438,0.5127,0.4831,0.4552,0.4288,0.4041,0.3808,0.3591,0.3388,0.3197,0.3019,0.2853,0.2697,0.255,0.2413,0.2284,0.2163,0.2049,0.1941,0.184,0.1744,0.1654,0.1569,0.1488,0.1411,0.1339,0.127]};
+A.tabelle = T;
+const nT = T ? T.r.length : 0, r0 = T && T.r[0], r1 = T && T.r[nT - 1], schritt = T && Math.log(r1 / r0) / (nT - 1);
+const lnb = T && T.b.map(Math.log), lna = T && T.a.map(Math.log);
+const steil = T && Math.log(T.b[nT - 2] / T.b[nT - 1]) / (T.r[nT - 1] - T.r[nT - 2]);
+A.spiegelwerte = function (r) {
+  if (!(r > 0)) return { a: Infinity, b: Infinity, pa: Math.PI / 2 };
+  if (r <= r0) { const b = T.b[0] * r0 / r; return { a: Math.sqrt(1 + b * b), b, pa: Math.PI / 2 - (Math.PI / 2 - T.pa[0]) * r / r0 }; }
+  if (r >= r1) { const b = T.b[nT - 1] * Math.exp(-steil * (r - r1)); return { a: Math.sqrt(1 + b * b), b, pa: T.pa[nT - 1] * r1 / r }; }
+  const x = Math.log(r / r0) / schritt, i = Math.min(nT - 2, x | 0), f = x - i, m = q => q[i] + (q[i + 1] - q[i]) * f;
+  return { a: Math.exp(m(lna)), b: Math.exp(m(lnb)), pa: m(T.pa) };
+};
+/* Höchstverstärkung g: b' = b / sqrt(1 + (b/g)^2), a' = sqrt(1 + b'^2) */
+A.staerke = function (f, f0, g) {
+  const w = A.spiegelwerte(f / f0), b = 1 / Math.sqrt(1 / (w.b * w.b) + 1 / (g * g));
+  return { vor: Math.sqrt(1 + b * b), rueck: b, pa: w.pa };
+};
+A.tiefensperre = f => f > 0 ? 1 / Math.sqrt(1 + Math.pow(A.TIEFENSPERRE / f, 8)) : 0;
+
+/* ---- FFT, in place, Länge 2^k. Rückweg: re und im vertauscht aufrufen, dann durch n teilen ---- */
+const plaene = new Map();
+function plan(n) {
+  let p = plaene.get(n); if (p) return p;
+  const bits = Math.round(Math.log2(n)), rev = new Uint32Array(n), c = new Float64Array(n), s = new Float64Array(n);
+  for (let i = 1; i < n; i++) rev[i] = (rev[i >> 1] >> 1) | ((i & 1) << (bits - 1));
+  for (let h = 1; h < n; h <<= 1) for (let k = 0; k < h; k++) { c[h + k] = Math.cos(Math.PI * k / h); s[h + k] = -Math.sin(Math.PI * k / h); }
+  p = { rev, c, s }; plaene.set(n, p); return p;
+}
+function fft(re, im) {
+  const n = re.length, { rev, c, s } = plan(n);
+  for (let i = 0; i < n; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let i = 0; i < n; i += 2) { const a = re[i + 1], b = im[i + 1]; re[i + 1] = re[i] - a; im[i + 1] = im[i] - b; re[i] += a; im[i] += b; }
+  for (let h = 2; h < n; h <<= 1) {
+    const d = h << 1;
+    for (let i = 0; i < n; i += d) for (let k = 0; k < h; k++) {
+      const u = i + k, v = u + h, wr = c[h + k], wi = s[h + k], xr = re[v], xi = im[v];
+      const tr = xr * wr - xi * wi, ti = xr * wi + xi * wr;
+      re[v] = re[u] - tr; im[v] = im[u] - ti; re[u] += tr; im[u] += ti;
+    }
+  }
+}
+A.fft = fft;
+
+/* ---- FIR aus Frequenzabtastung, rund 0,7 s lang, Hann-Fenster, Mitte bei L/2 ---- */
+function firLaenge(fs) { let L = 32768; while (L / fs < 0.5) L *= 2; return L; }
+function spektrum(hr, hi, L) {            // FIR (Länge L) auf doppelte Länge auffüllen und transformieren
+  const P = 2 * L, re = new Float64Array(P), im = new Float64Array(P);
+  re.set(hr); if (hi) im.set(hi); fft(re, im); return { L, P, re, im };
+}
+A.filter = function (fs, f0, g, richtung) {
+  const L = firLaenge(fs), re = new Float64Array(L), im = new Float64Array(L), h = L / 2;
+  for (let k = 1; k <= h; k++) {
+    const f = k * fs / L, w = A.staerke(f, f0, g), sp = A.tiefensperre(f);
+    let x, y;
+    if (richtung === 'rueck') { x = 0; y = -w.rueck * sp; } else { x = w.vor * sp * Math.cos(w.pa); y = -w.vor * sp * Math.sin(w.pa); }
+    re[k] = x; if (k < h) { im[k] = y; re[L - k] = x; im[L - k] = -y; }
+  }
+  fft(im, re);                            // Rückweg
+  const hr = new Float64Array(L);
+  for (let n = 0; n < L; n++) hr[n] = re[(n + h) % L] / L * (0.5 - 0.5 * Math.cos(2 * Math.PI * n / L));
+  return spektrum(hr, null, L);
+};
+
+/* ---- Faltung auf einem Ring der Länge M: ein (1 oder 2 Kanäle) liegt ab Stelle pos, Ausläufer laufen herum ---- */
+function falte(ein, pos, M, H, aus) {
+  const { L, P, re: Hr, im: Hi } = H, B = P - L, E = ein[0].length, xr = new Float64Array(P), xi = new Float64Array(P);
+  for (let p = 0; p < E; p += B) {
+    const n = Math.min(B, E - p);
+    xr.fill(0); xi.fill(0); xr.set(ein[0].subarray(p, p + n)); if (ein[1]) xi.set(ein[1].subarray(p, p + n));
+    fft(xr, xi);
+    for (let k = 0; k < P; k++) { const a = xr[k], b = xi[k]; xr[k] = a * Hr[k] - b * Hi[k]; xi[k] = a * Hi[k] + b * Hr[k]; }
+    fft(xi, xr);
+    let j = (((pos + p - L / 2) % M) + M) % M; const o0 = aus[0], o1 = aus[1], q = 1 / P, ende = n + L;
+    for (let i = 0; i < ende; i++) { o0[j] += xr[i] * q; if (o1) o1[j] += xi[i] * q; if (++j === M) j = 0; }
+  }
+}
+A.falte = falte;
+
+/* ---- Pegel ---- */
+function mittelWeg(ch) { for (const x of ch) { let m = 0; for (let i = 0; i < x.length; i++) m += x[i]; m /= x.length || 1; for (let i = 0; i < x.length; i++) x[i] -= m; } return ch; }
+function spitze(ch) { let p = 0; for (const x of ch) for (let i = 0; i < x.length; i++) { const a = x[i] < 0 ? -x[i] : x[i]; if (a > p) p = a; } return p; }
+function aufPegel(ch) { const p = spitze(ch); if (p > 1e-9) { const g = SPITZE / p; for (const x of ch) for (let i = 0; i < x.length; i++) x[i] *= g; } return ch; }
+A.spitze = spitze;
+/* Passt das Ende eines Klangs nicht an seinen Anfang (die meisten Aufnahmen sind keine fertigen Loops), würde jede Runde knacken.
+   Dann werden nur die letzten 8 ms angeglichen: Bei einem Anschlag auf der Eins wird das Ende auf den ersten Wert hingebogen, sonst
+   blendet es in den punktgespiegelten Anfang über (gleicher Wert, gleiche Richtung). Anfang und Länge bleiben, wie sie sind. */
+function nahtSchliessen(x, fs) {
+  const N = x.length, B = Math.min(Math.round(.008 * fs), N >> 2); if (B < 4) return x;
+  const knick = i => Math.abs(x[(i + 1) % N] - 2 * x[(i + N) % N] + x[(i + N - 1) % N]);
+  let d = 0, eA = 0, eE = 0; for (let i = 1; i < B; i++) { d = Math.max(d, knick(i), knick(N - 1 - i)); eA += x[i] * x[i]; eE += x[N - i] * x[N - i]; }
+  if (Math.max(knick(0), knick(N - 1)) <= d) return x;
+  const y = Float32Array.from(x), J = x[0] - x[N - 1];
+  for (let k = 0; k < B; k++) { const w = .5 + .5 * Math.cos(Math.PI * k / B), j = N - 1 - k; y[j] = eA > 4 * eE ? x[j] + J * w : x[j] * (1 - w) + (2 * x[0] - x[k + 1]) * w; }
+  return y;
+}
+/* ---- Lautheit, wie das Ohr sie bewertet (Kurve nach BS.1770): zwei Filter nacheinander, je b0, b1, b2, a1, a2 ---- */
+function ohr(fs) {
+  const bau = (f, Q, b) => { const K = Math.tan(Math.PI * f / fs), k = K / Q, q = K * K, n = 1 + k + q; return [...b(k, q), 2 * (q - 1), 1 - k + q].map(v => v / n); };
+  const h = 1.584864701, m = 1.25872093;      // Höhen um 4 dB angehoben, darunter ein Hochpass bei 38 Hz
+  return [bau(1681.974451, .7071752370, (k, q) => [h + m * k + q, 2 * (q - h), h - m * k + q]), bau(38.13547088, .5003270373, () => [1, -2, 1])];
+}
+A.lautheit = function (ch, fs) {               // LUFS über die ganze Länge; Mono zählt wie auf zwei Lautsprechern
+  const [p, q] = ohr(fs), N = ch[0].length; let e = 0;
+  for (const x of ch) { let a = 0, b = 0, c = 0, d = 0; for (let i = 0; i < N; i++) { const u = x[i], v = p[0] * u + a, w = q[0] * v + c; a = p[1] * u - p[3] * v + b; b = p[2] * u - p[4] * v; c = q[1] * v - q[3] * w + d; d = q[2] * v - q[4] * w; e += w * w; } }
+  return 10 * Math.log10(e / N * (ch.length === 1 ? 2 : 1) + 1e-12) - .691;
+};
+/* Bei welchem Spiegelton (Halbton 0 bis 72) kommt dieser Klang ebenso laut zurück, wie er hineingeht? Dort steht der Regler nach dem Laden. */
+A.startton = function (ch, fs, wucht) {
+  const L = 32768, N = ch[0].length, S = new Float64Array(L / 2), g = Math.pow(10, wucht / 20), re = new Float64Array(L), im = new Float64Array(L); let ganz = 0;
+  for (let s = 0; s < N; s += L) {
+    re.fill(0); im.fill(0); re.set(ch[0].subarray(s, s + L)); if (ch[1]) im.set(ch[1].subarray(s, s + L)); fft(re, im);
+    for (let k = 1; k < L / 2; k++) S[k] += re[k] * re[k] + im[k] * im[k] + re[L - k] * re[L - k] + im[L - k] * im[L - k];
+  }
+  const filter = ohr(fs), betrag = ([a, b, c, d, e], w) => (a * a + b * b + c * c + 2 * Math.cos(w) * b * (a + c) + 2 * Math.cos(2 * w) * a * c) / (1 + d * d + e * e + 2 * Math.cos(w) * d * (1 + e) + 2 * Math.cos(2 * w) * e);
+  for (let k = 1; k < L / 2; k++) { for (const f of filter) S[k] *= betrag(f, 2 * Math.PI * k / L); ganz += S[k]; }
+  if (!(ganz > 0)) return null;                 // Stille
+  const zurueck = i => { let e = 0; for (let k = 1; k < L / 2; k++) if (S[k] > ganz * 1e-9) { const b = A.staerke(k * fs / L, A.tonHz(i), g).rueck; e += S[k] * b * b; } return e / ganz; };
+  let u = 0, o = 72; while (u < o) { const m = (u + o) >> 1; if (zurueck(m) < 1) u = m + 1; else o = m; }
+  return u && zurueck(u) * zurueck(u - 1) > 1 ? u - 1 : u;
+};
+/* Klang annehmen: höchstens zwei Kanäle, höchstens zwei Minuten, keine Unzahlen, kein Gleichanteil, keine Knacksnaht */
+A.LAENGSTENS = 120;
+A.annehmen = function (ch, fs) {
+  const n = Math.min(ch[0].length, Math.floor(A.LAENGSTENS * fs));
+  return mittelWeg(ch.slice(0, 2).map(x => { const y = new Float32Array(n); for (let i = 0; i < n; i++) y[i] = Number.isFinite(x[i]) ? x[i] : 0; return nahtSchliessen(y, fs); }));
+};
+
+/* ================= Der Zeitspiegel ================= */
+/* o = {ton: Hz, wucht: dB oder Infinity, art: 'hin' (hin und zurück, Länge 2N) oder 'zugleich' (übereinander, Länge N)} */
+A.zeitspiegel = function (ch, fs, o) {
+  ch = ch.map(s => nahtSchliessen(s, fs));
+  const N = ch[0].length, g = Math.pow(10, o.wucht / 20), K = ch.length;
+  const rueck = A.filter(fs, o.ton, g, 'rueck');
+  if (o.art === 'zugleich') {
+    const aus = ch.map(() => new Float32Array(N));
+    falte(ch, 0, N, A.filter(fs, o.ton, g, 'vor'), aus);
+    falte(ch.map(s => { const r = new Float32Array(N); r[0] = s[0]; for (let n = 1; n < N; n++) r[n] = s[N - n]; return r; }), 0, N, rueck, aus);
+    return aufPegel(mittelWeg(aus));
+  }
+  /* Ring 2N: Hälfte 1 der Loop, Hälfte 2 der rückwärts gelesene Loop durch den Spiegelfilter. Beide sind vor dem
+     Filter gleichlaut überblendet, darum klingt das Filter an den Nähten natürlich aus. */
+  const M = 2 * N, X = Math.max(1, Math.min(Math.round(A.NAHT * fs), N >> 2)), aus = ch.map(() => new Float32Array(M)), r = ch.map(() => new Float32Array(N));
+  /* Hinter der Umkehr liefe der Loop mit seinem ersten Ton weiter. Ist der viel lauter oder heller als das Ende (Anschlag auf der Eins),
+     bliebe davon ein abgehackter Stoß; dann blendet stattdessen sein eigenes Ende gespiegelt aus. */
+  let eA = 0, eE = 0, hA = 0, hE = 0;           // e: ganze Stärke, h: Unterschied von Wert zu Wert, also die Höhen
+  for (const s of ch) for (let i = 0; i < X; i++) { const a = s[i], e = s[N - 1 - i]; eA += a * a; eE += e * e; hA += (s[i + 1] - a) ** 2; hE += (e - s[N - 2 - i]) ** 2; }
+  const gespiegelt = eA > 4 * eE || hA > 2 * hE;
+  for (let c = 0; c < K; c++) {
+    const s = ch[c], y = aus[c], z = r[c];
+    y.set(s); z[0] = s[0]; for (let n = 1; n < N; n++) z[n] = s[N - n];
+    for (let i = 0; i < X; i++) {
+      const w = (.5 - .5 * Math.cos(Math.PI * (i + .5) / X)) * Math.PI / 2, ab = Math.cos(w), an = Math.sin(w);   // gleichlaut, ohne Knick an den Enden
+      y[N + i] = (gespiegelt ? s[N - 1 - i] : s[i]) * ab; z[i] *= an;                    // Naht in der Mitte: „hier prallt es ab“
+      y[M - X + i] = s[N - X + i] * an; z[N - X + i] *= ab;                              // Naht am Ende: vor der Eins, der Anschlag bleibt heil
+    }
+  }
+  falte(r, N, M, rueck, aus);
+  return aufPegel(mittelWeg(aus));
+};
+
+/* ================= Halb plus halb macht achtzig ================= */
+A.einstein = (u, v) => (u + v) / (1 + u * v);
+A.anteil = runden => runden.reduce(A.einstein, 0);
+/* Eine Runde: x wird zu x + g * R(x). R dreht die ganze Schleife an ihren Grenzen um. Danach Pegel nachführen. */
+A.runde = function (ch, g) {
+  const N = ch[0].length;
+  return aufPegel(ch.map(x => { const y = new Float32Array(N); for (let i = 0, j = N - 1; i < N; i++, j--) y[i] = x[i] + g * x[j]; return y; }));
+};
+A.halbhalb = function (ch, runden) {
+  let x = aufPegel(ch.map(s => Float32Array.from(s)));
+  for (const g of runden) x = A.runde(x, g);
+  return aufPegel(mittelWeg(x));
+};
+A.umgedreht = ch => ch.map(x => Float32Array.from(x).reverse());
+/* So wenige Nachkommastellen wie möglich, aber nie auf 100 gerundet: 50, 80, 92,9, 97,6 ... 99,97, 99,99, 99,997 */
+A.prozentText = function (q) {
+  const p = 100 * q; if (Math.abs(p - Math.round(p)) < 1e-9 && p < 99.5) return String(Math.round(p));
+  let n = 1; while (n < 6 && parseFloat(p.toFixed(n)) >= 100) n++;
+  return (Math.min(p, 99.999999).toFixed(n)).replace(/^100.*/, '99.999999').replace('.', ',');
+};
+
+/* ================= Dateien ================= */
+const zeichen = (d, p, n) => { let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(d.getUint8(p + i)); return s; };
+function leser(d, bits, komma, klein) {       // liefert Funktion Byte-Stelle -> Wert
+  if (komma) return bits === 64 ? p => d.getFloat64(p, klein) : p => d.getFloat32(p, klein);
+  if (bits === 8) return p => d.getUint8(p);
+  if (bits === 16) return p => d.getInt16(p, klein) / 32768;
+  if (bits === 24) return klein ? p => ((d.getInt8(p + 2) << 16) | (d.getUint8(p + 1) << 8) | d.getUint8(p)) / 8388608 : p => ((d.getInt8(p) << 16) | (d.getUint8(p + 1) << 8) | d.getUint8(p + 2)) / 8388608;
+  if (bits === 32) return p => d.getInt32(p, klein) / 2147483648;
+  return null;
+}
+function auspacken(d, ab, bytes, K, bits, komma, klein, acht) {
+  const b = Math.ceil(bits / 8), les = leser(d, b * 8, komma, klein); if (!les || !K) return null;
+  const n = Math.floor(Math.min(bytes, d.byteLength - ab) / (b * K)), ch = Array.from({ length: K }, () => new Float32Array(n));
+  for (let c = 0; c < K; c++) for (let i = 0, p = ab + c * b, x = ch[c]; i < n; i++, p += b * K) x[i] = b === 1 ? acht(les(p)) : les(p);
+  return n ? ch : null;
+}
+/* WAV selbst lesen: exakt so viele Samples und exakt die Rate, die in der Datei stehen */
+A.wavLesen = function (buf) {
+  const d = new DataView(buf); if (d.byteLength < 44 || !/^(RIFF|RF64)$/.test(zeichen(d, 0, 4)) || zeichen(d, 8, 4) !== 'WAVE') return null;
+  let p = 12, f = null;
+  while (p + 8 <= d.byteLength) {
+    const id = zeichen(d, p, 4), n = d.getUint32(p + 4, true); p += 8;
+    if (id === 'fmt ') { f = { art: d.getUint16(p, true), K: d.getUint16(p + 2, true), fs: d.getUint32(p + 4, true), bits: d.getUint16(p + 14, true) }; if (f.art === 0xFFFE && n >= 26) f.art = d.getUint16(p + 24, true); }
+    if (id === 'data') {
+      if (!f || (f.art !== 1 && f.art !== 3)) return null;
+      const ch = auspacken(d, p, n, f.K, f.bits, f.art === 3, true, v => (v - 128) / 128); return ch && { fs: f.fs, ch, bits: f.bits };
+    }
+    p += n + (n & 1);
+  }
+  return null;
+};
+/* AIFF und AIFF-C (unkomprimiert), weil nicht jeder Browser sie kann */
+A.aiffLesen = function (buf) {
+  const d = new DataView(buf); if (d.byteLength < 54 || zeichen(d, 0, 4) !== 'FORM' || !/^AIF[FC]$/.test(zeichen(d, 8, 4))) return null;
+  let p = 12, f = null, ssnd = 0, bytes = 0;
+  while (p + 8 <= d.byteLength) {
+    const id = zeichen(d, p, 4), n = d.getUint32(p + 4); p += 8;
+    if (id === 'COMM') {
+      const e = d.getUint16(p + 8) & 0x7FFF, fs = (d.getUint32(p + 10) * 4294967296 + d.getUint32(p + 14)) * Math.pow(2, e - 16383 - 63);
+      f = { K: d.getUint16(p), bits: d.getUint16(p + 6), fs: Math.round(fs), art: zeichen(d, 8, 4) === 'AIFC' ? zeichen(d, p + 18, 4) : 'NONE' };
+    }
+    if (id === 'SSND') { ssnd = p + 8 + d.getUint32(p); bytes = n - 8; }
+    p += n + (n & 1);
+  }
+  if (!f || !ssnd) return null;
+  const komma = /^(fl32|FL32|fl64|FL64)$/.test(f.art); if (!komma && !/^(NONE|twos|sowt|in24|in32)$/.test(f.art)) return null;
+  const ch = auspacken(d, ssnd, bytes, f.K, f.bits, komma, f.art === 'sowt', v => (v > 127 ? v - 256 : v) / 128); return ch && { fs: f.fs, ch, bits: f.bits };
+};
+/* Abtastrate aus dem Kopf von FLAC, MP3 und M4A, damit der Browser nicht umrechnet. 0 = unbekannt */
+A.rateAusKopf = function (buf) {
+  const d = new DataView(buf), n = d.byteLength; if (n < 32) return 0;
+  if (zeichen(d, 0, 4) === 'fLaC') return (d.getUint32(18) >>> 12);
+  const w = A.wavKopf(d); if (w) return w;
+  if (zeichen(d, 4, 4) === 'ftyp') {                       // M4A: im Kasten mdhd steht das Zeitmaß der Tonspur
+    let rate = 0;
+    const suche = (p, ende, tiefe) => {
+      while (p + 8 <= ende && !rate) {
+        let g = d.getUint32(p); const id = zeichen(d, p + 4, 4);
+        if (g === 1 && p + 16 <= ende) g = d.getUint32(p + 8) * 4294967296 + d.getUint32(p + 12);
+        if (g === 0) g = ende - p; if (g < 8) return;
+        if (id === 'mdhd') rate = d.getUint32(p + (d.getUint8(p + 8) ? 28 : 20));
+        else if (tiefe < 4 && /^(moov|trak|mdia)$/.test(id)) suche(p + 8, Math.min(ende, p + g), tiefe + 1);
+        p += g;
+      }
+    };
+    suche(0, n, 0); return rate >= 8000 && rate <= 192000 ? rate : 0;
+  }
+  let p = 0; if (zeichen(d, 0, 3) === 'ID3') p = 10 + ((d.getUint8(6) & 127) << 21 | (d.getUint8(7) & 127) << 14 | (d.getUint8(8) & 127) << 7 | (d.getUint8(9) & 127));
+  for (const ende = Math.min(n - 4, p + 65536); p < ende; p++) if (d.getUint8(p) === 0xFF && (d.getUint8(p + 1) & 0xE0) === 0xE0) {
+    const v = (d.getUint8(p + 1) >> 3) & 3, sch = (d.getUint8(p + 1) >> 1) & 3, q = (d.getUint8(p + 2) >> 2) & 3; if (v === 1 || sch === 0 || q === 3) continue;
+    return [44100, 48000, 32000][q] / (v === 3 ? 1 : v === 2 ? 2 : 4);
+  }
+  return 0;
+};
+A.wavKopf = function (d) {                                  // Rate einer WAV, deren Inhalt der Browser entpacken muss
+  if (zeichen(d, 0, 4) !== 'RIFF' || zeichen(d, 8, 4) !== 'WAVE') return 0; let p = 12;
+  while (p + 16 <= d.byteLength) { if (zeichen(d, p, 4) === 'fmt ') return d.getUint32(p + 12, true); const n = d.getUint32(p + 4, true); p += 8 + n + (n & 1); } return 0;
+};
+/* WAV schreiben, 24 Bit */
+A.wavSchreiben = function (ch, fs) {
+  const K = ch.length, n = ch[0].length, b = n * K * 3, buf = new ArrayBuffer(44 + b + (b & 1)), d = new DataView(buf), u = new Uint8Array(buf);
+  const t = (p, s) => { for (let i = 0; i < s.length; i++) u[p + i] = s.charCodeAt(i); };
+  t(0, 'RIFF'); d.setUint32(4, 36 + b + (b & 1), true); t(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, K, true);
+  d.setUint32(24, fs, true); d.setUint32(28, fs * K * 3, true); d.setUint16(32, K * 3, true); d.setUint16(34, 24, true); t(36, 'data'); d.setUint32(40, b, true);
+  for (let i = 0, p = 44; i < n; i++) for (let c = 0; c < K; c++, p += 3) {
+    let v = Math.round(ch[c][i] * 8388608); v = v > 8388607 ? 8388607 : v < -8388608 ? -8388608 : v; u[p] = v & 255; u[p + 1] = (v >> 8) & 255; u[p + 2] = (v >> 16) & 255;
+  }
+  return buf;
+};
+
+/* ================= Beispielklang: gezupfte Saiten aus Teiltönen, dazu etwas Raum. Läuft auf dem Ring, loopt also nahtlos ================= */
+A.beispiel = function () {
+  const fs = 48000, N = 240000, takt = N / 16, L = new Float32Array(N), R = new Float32Array(N), M = new Float32Array(N);
+  let keim = 20261230; const zufall = () => { keim = (Math.imul(keim ^ keim >>> 15, 0x2c1b3c6d) + 0x9e3779b9) | 0; let t = Math.imul(keim ^ keim >>> 12, 0x297a2d39); return ((t ^ t >>> 15) >>> 0) / 4294967296; };
+  /* Stelle in Achteln, Halbton (69 = a'), Stärke, Seite */
+  const noten = [[0, 43, .5, -.1], [2, 50, .37, .15], [3, 55, .6, -.25], [5, 59, .66, .3], [6, 69, .9, .45], [8, 48, .46, 0], [10, 55, .54, -.3], [11, 62, .66, .25], [13, 67, .82, -.45], [14, 64, .58, .1]];
+  for (const [stelle, ton, kraft, seite] of noten) {
+    const f0 = 440 * Math.pow(2, (ton - 69) / 12), start = Math.round(stelle * takt + (stelle ? (zufall() - .5) * .012 * fs : 0)), zupf = .17 + .06 * zufall(), steif = ton < 48 ? 9e-5 : 5e-5;
+    const gl = kraft * Math.cos((seite + 1) * Math.PI / 4), gr = kraft * Math.sin((seite + 1) * Math.PI / 4);
+    for (let n = 1; n <= 60; n++) {
+      const f = n * f0 * Math.sqrt(1 + steif * n * n); if (f > 7000) break;
+      const holz = 1 + .3 / (1 + Math.pow((f - 105) / 28, 2)) + .3 / (1 + Math.pow((f - 205) / 45, 2)) + .4 / (1 + Math.pow((f - 480) / 160, 2)) + 2 / (1 + Math.pow((f - 2300) / 1100, 2));
+      const amp = Math.sin(n * Math.PI * zupf) / n * Math.exp(-f / (3600 + 2800 * kraft)) * holz * .11; if (Math.abs(amp) < 2e-6) continue;
+      const tau = .8 * Math.pow(147 / f0, .3) / (1 + Math.pow(f / 3000, 1.1));
+      for (let pol = 0; pol < 2; pol++) {               // zwei Schwingungsrichtungen, leicht verstimmt: lebendiges Ausklingen
+        const w = 2 * Math.PI * f * (pol ? 1 + .00035 + .0004 * zufall() : 1) / fs, d = Math.exp(-1 / (fs * tau * (pol ? .42 : 1))), a = amp * (pol ? .6 : 1);
+        const cr = Math.cos(w) * d, ci = Math.sin(w) * d; let x = 0, y = a, j = start % N; if (j < 0) j += N;
+        const lang = Math.min(3 * N, Math.ceil(Math.log(Math.abs(a) / 2e-6) * fs * tau * (pol ? .42 : 1))), weich = 110 + 60 * (1 - kraft);
+        for (let i = 0; i < lang; i++) {
+          const v = i < weich ? x * (.5 - .5 * Math.cos(Math.PI * i / weich)) : x;
+          L[j] += v * gl; R[j] += v * gr; M[j] += v * kraft; const nx = x * cr + y * ci; y = y * cr - x * ci; x = nx; if (++j === N) j = 0;
+        }
+      }
+    }
+    let t1 = 0, t2 = 0;                                 // Finger auf der Saite
+    for (let i = 0, j = start < 0 ? start + N : start; i < 700; i++) { t1 += .34 * (zufall() * 2 - 1 - t1); t2 += .06 * (t1 - t2); const v = (t1 - t2) * .05 * kraft * Math.exp(-i / 130) * Math.min(1, i / 40); L[j] += v * gl; R[j] += v * gr; if (++j === N) j = 0; }
+  }
+  /* Raum: gedämpftes Rauschen als Nachhall, links und rechts verschieden, zyklisch gefaltet */
+  const F = 32768, hl = new Float64Array(F), hr = new Float64Array(F); let a = 0, b = 0;
+  for (let i = 0; i < F; i++) { const t = i / fs, dunkel = .06 + .3 * Math.exp(-t * 9); a += dunkel * (zufall() * 2 - 1 - a); b += dunkel * (zufall() * 2 - 1 - b); const e = Math.exp(-t / .17) * Math.min(1, t / .012) * (i > F - 6000 ? (F - i) / 6000 : 1); hl[i] = a * e; hr[i] = b * e; }
+  let en = 0; for (let i = 0; i < F; i++) en += hl[i] * hl[i] + hr[i] * hr[i]; en = .3 / Math.sqrt(en / 2); for (let i = 0; i < F; i++) { hl[i] *= en; hr[i] *= en; }
+  falte([M], F / 2, N, spektrum(hl, hr, F), [L, R]);
+  const p = spitze([L, R]); for (const x of [L, R]) for (let i = 0; i < N; i++) x[i] *= .25 / p;
+  return { fs, ch: mittelWeg([L, R]) };
+};
+
+/* ================= Für das Bild: Hüllkurven in Tonlagen-Bändern ================= */
+A.baender = function (ch, fs, spalten, anzahl) {
+  const N = ch[0].length, S = spalten, nb = anzahl || 10, f = [], e = [], fo = Math.min(7000, fs * .42);
+  for (let j = 0; j < nb; j++) f.push(65 * Math.pow(fo / 65, j / (nb - 1)));
+  const vor = Math.min(N, Math.round(.25 * fs)), Q = 1.3;
+  for (let j = 0; j < nb; j++) {
+    const w = 2 * Math.PI * f[j] / fs, al = Math.sin(w) / (2 * Q), a0 = 1 + al, b0 = al / a0, a1 = -2 * Math.cos(w) / a0, a2 = (1 - al) / a0, q = new Float64Array(S);
+    for (const x of ch) {
+      let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+      for (let i = N - vor; i < N; i++) { const y = b0 * (x[i] - x2) - a1 * y1 - a2 * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = y; }
+      for (let i = 0; i < N; i++) { const y = b0 * (x[i] - x2) - a1 * y1 - a2 * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = y; q[(i * S / N) | 0] += y * y; }
+    }
+    const br = Math.max(1, .9 / f[j] * fs / (N / S)), rad = Math.ceil(2.5 * br), z = new Float32Array(S), je = N / S * ch.length;
+    for (let k = 0; k < S; k++) { let s = 0, g = 0; for (let d = -rad; d <= rad; d++) { const u = Math.exp(-d * d / (2 * br * br)); s += u * q[(((k + d) % S) + S) % S]; g += u; } z[k] = Math.sqrt(s / g / je); }
+    e.push(z);
+  }
+  let max = 1e-9; for (const z of e) for (const v of z) if (v > max) max = v;
+  for (const z of e) for (let k = 0; k < S; k++) z[k] /= max;
+  return { f, e };
+};
+
+/* ================= Töne ================= */
+A.NAMEN = ['C', 'Cis', 'D', 'Es', 'E', 'F', 'Fis', 'G', 'As', 'A', 'B', 'H'];
+A.tonHz = i => 55 * Math.pow(2, i / 12);                    // Halbton 0 = A1 = 55 Hz
+A.tonName = i => { const m = 33 + Math.round(i); return A.NAMEN[m % 12] + (Math.floor(m / 12) - 1); };
+
+/* ================= Farbaufgang ================= */
+/* je Zeile: Sekunden nach dem Urknall, Grenzwellenlänge nm, sRGB linear, Display-P3 linear */
+const FARBEN = [[1291,380,0,0,0,0,0,0],
+[1293,382.6,3.029e-08,0,1.113e-07,2.713e-08,0,1.145e-07],
+[1295,385.2,1.292e-07,0,4.753e-07,1.158e-07,1.527e-23,4.886e-07],
+[1297,387.8,3.152e-07,0,1.16e-06,2.823e-07,0,1.192e-06],
+[1299,390.4,6.2e-07,0,2.283e-06,5.553e-07,0,2.347e-06],
+[1301,393.1,1.082e-06,0,3.987e-06,9.69e-07,6.107e-23,4.098e-06],
+[1303,395.7,1.756e-06,0,6.477e-06,1.573e-06,1.221e-22,6.657e-06],
+[1305,398.4,2.712e-06,0,1.001e-05,2.428e-06,0,1.029e-05],
+[1307,401.1,4.048e-06,0,1.496e-05,3.625e-06,0,1.538e-05],
+[1309,403.8,5.876e-06,4.628e-22,2.175e-05,5.262e-06,0,2.235e-05],
+[1311,406.6,8.328e-06,0,3.087e-05,7.457e-06,0,3.172e-05],
+[1313,409.3,1.163e-05,0,4.318e-05,1.041e-05,0,4.437e-05],
+[1315,412.1,1.609e-05,0,5.985e-05,1.44e-05,0,6.149e-05],
+[1317,414.8,2.214e-05,0,8.258e-05,1.982e-05,0,8.484e-05],
+[1319,417.6,3.032e-05,0,0.0001134,2.713e-05,0,0.0001165],
+[1321,420.4,4.146e-05,0,0.0001556,3.71e-05,0,0.0001598],
+[1323,423.2,5.656e-05,0,0.0002131,5.06e-05,0,0.0002188],
+[1325,426.1,7.719e-05,0,0.0002923,6.905e-05,7.818e-21,0.0003001],
+[1327,428.9,0.0001049,0,0.0003995,9.377e-05,0,0.0004101],
+[1329,431.8,0.0001416,0,0.0005433,0.0001266,0,0.0005576],
+[1331,434.7,0.000189,0,0.000731,0.000169,0,0.00075],
+[1333,437.6,0.0002497,0,0.000974,0.0002231,0,0.000999],
+[1335,440.5,0.0003248,0,0.00128,0.0002901,0,0.001312],
+[1337,443.5,0.0004175,0,0.001663,0.0003727,0,0.001704],
+[1339,446.4,0.0005286,2.962e-20,0.00213,0.0004717,0,0.002182],
+[1341,449.4,0.0006613,0,0.002698,0.0005898,6.254e-20,0.002762],
+[1343,452.4,0.0008164,0,0.003377,0.0007277,0,0.003456],
+[1345,455.4,0.0009972,0,0.004187,0.0008883,6.254e-20,0.004283],
+[1347,458.5,0.001205,0,0.005142,0.001073,1.251e-19,0.005257],
+[1349,461.5,0.001442,0,0.006266,0.001283,1.251e-19,0.006402],
+[1351,464.6,0.001711,1.185e-19,0.00758,0.001521,1.251e-19,0.007738],
+[1353,467.7,0.002013,0,0.009107,0.001787,0,0.00929],
+[1355,470.8,0.00235,0,0.01088,0.002085,2.502e-19,0.01109],
+[1357,473.9,0.002724,0,0.01292,0.002415,0,0.01316],
+[1359,477,0.003138,2.369e-19,0.01529,0.002779,0,0.01556],
+[1361,480.2,0.003592,0,0.01801,0.003177,0,0.01831],
+[1363,483.4,0.00409,0,0.02115,0.003614,0,0.02148],
+[1365,486.5,0.004628,0,0.02475,0.004083,0,0.0251],
+[1367,489.8,0.005211,0,0.0289,0.004591,0,0.02927],
+[1369,493,0.005832,4.739e-19,0.03365,0.005131,0,0.03404],
+[1371,496.2,0.006493,0,0.03914,0.005704,0,0.03953],
+[1373,499.5,0.007186,4.739e-19,0.04545,0.006302,5.003e-19,0.04584],
+[1375,502.8,0.007905,0,0.05276,0.006919,0,0.05312],
+[1377,506.1,0.008635,9.477e-19,0.06126,0.007543,0,0.06155],
+[1379,509.4,0.009355,0,0.07113,0.008152,0,0.07132],
+[1381,512.8,0.01004,0,0.08272,0.008724,0,0.08273],
+[1383,516.1,0.01063,0,0.09621,0.009212,0,0.09597],
+[1385,519.5,0.01108,0,0.1121,0.009568,0,0.1115],
+[1387,522.9,0.01129,9.477e-19,0.1307,0.009714,0,0.1295],
+[1389,526.3,0.01115,9.477e-19,0.1525,0.009559,0,0.1506],
+[1391,529.8,0.01053,0,0.178,0.008988,0,0.1749],
+[1393,533.2,0.00926,0,0.2077,0.00786,0,0.2031],
+[1395,536.7,0.007119,0,0.2423,0.006008,1.001e-18,0.2357],
+[1397,540.2,0.003865,9.477e-19,0.2824,0.003241,5.003e-19,0.273],
+[1399,543.7,0,0.0008014,0.3189,0,0.0006719,0.3083],
+[1401,547.3,0,0.005696,0.3055,1.501e-18,0.004938,0.3048],
+[1403,550.8,0,0.0103,0.2975,1.501e-18,0.009163,0.3041],
+[1405,554.4,0,0.01471,0.2934,1.001e-18,0.01336,0.3055],
+[1407,558,1.895e-18,0.01907,0.292,1.001e-18,0.01761,0.3087],
+[1409,561.6,1.895e-18,0.0234,0.2928,0,0.02191,0.3132],
+[1411,565.3,0,0.02776,0.2954,2.001e-18,0.02627,0.319],
+[1413,568.9,0,0.03215,0.2994,0,0.03072,0.3259],
+[1415,572.6,0,0.03657,0.3046,1.001e-18,0.03523,0.3338],
+[1417,576.3,1.895e-18,0.04107,0.311,2.001e-18,0.03983,0.3425],
+[1419,580.1,3.791e-18,0.04558,0.3183,2.001e-18,0.04446,0.3521],
+[1421,583.8,0,0.05016,0.3265,3.002e-18,0.04916,0.3626],
+[1423,587.6,0,0.05474,0.3356,0,0.05388,0.3738],
+[1425,591.4,0,0.05935,0.3455,0,0.05863,0.3858],
+[1427,595.2,0,0.06397,0.3562,3.002e-18,0.06338,0.3986],
+[1429,599,0,0.06857,0.3676,0,0.06811,0.412],
+[1431,602.9,3.791e-18,0.07318,0.3797,0,0.07285,0.4263],
+[1433,606.7,0,0.07773,0.3925,5.003e-19,0.07752,0.4412],
+[1435,610.6,0,0.08227,0.406,0,0.08217,0.4568],
+[1437,614.6,0,0.08675,0.4201,0.0008766,0.08685,0.4697],
+[1439,618.5,0,0.09118,0.4348,0.003545,0.09165,0.4764],
+[1441,622.5,0,0.09556,0.4501,0.00644,0.09639,0.4831],
+[1443,626.5,3.791e-18,0.09985,0.4657,0.009515,0.101,0.4896],
+[1445,630.5,1.895e-18,0.1041,0.4818,0.01277,0.1056,0.4961],
+[1447,634.5,5.686e-18,0.1083,0.4982,0.01615,0.1101,0.5025],
+[1449,638.6,5.686e-18,0.1124,0.5149,0.01964,0.1146,0.5088],
+[1451,642.6,0.001583,0.1165,0.5265,0.02321,0.119,0.515],
+[1453,646.7,0.004872,0.1206,0.5325,0.02684,0.1233,0.5211],
+[1455,650.9,0.00823,0.1247,0.5384,0.03052,0.1276,0.5272],
+[1457,655,0.01161,0.1287,0.5442,0.0342,0.1317,0.5331],
+[1459,659.2,0.01503,0.1326,0.55,0.03791,0.1359,0.539],
+[1461,663.4,0.01844,0.1365,0.5557,0.04159,0.1399,0.5448],
+[1463,667.6,0.02185,0.1403,0.5613,0.04527,0.144,0.5506],
+[1465,671.9,0.02524,0.144,0.5668,0.04892,0.1479,0.5562],
+[1467,676.1,0.0286,0.1477,0.5722,0.05253,0.1518,0.5618],
+[1469,680.4,0.03195,0.1514,0.5776,0.05613,0.1557,0.5673],
+[1471,684.7,0.03525,0.155,0.5829,0.05967,0.1595,0.5728],
+[1473,689.1,0.03853,0.1586,0.5882,0.06319,0.1632,0.5781],
+[1475,693.4,0.04176,0.1621,0.5933,0.06666,0.1669,0.5834],
+[1477,697.8,0.04495,0.1655,0.5984,0.07007,0.1706,0.5886],
+[1479,702.2,0.04812,0.169,0.6035,0.07347,0.1742,0.5938],
+[1481,706.7,0.05123,0.1723,0.6084,0.0768,0.1777,0.5989],
+[1483,711.1,0.05432,0.1757,0.6133,0.0801,0.1812,0.6039],
+[1485,715.6,0.05735,0.179,0.6182,0.08336,0.1847,0.6088],
+[1487,720.1,0.06035,0.1822,0.6229,0.08656,0.1881,0.6137],
+[1489,724.7,0.06332,0.1854,0.6276,0.08974,0.1915,0.6186],
+[1491,729.2,0.06623,0.1885,0.6323,0.09286,0.1948,0.6233],
+[1493,733.8,0.06912,0.1917,0.6369,0.09596,0.1981,0.628],
+[1495,738.4,0.07197,0.1947,0.6414,0.09901,0.2013,0.6326],
+[1497,743.1,0.07477,0.1978,0.6458,0.102,0.2045,0.6372],
+[1499,747.7,0.07755,0.2008,0.6503,0.105,0.2076,0.6417],
+[1501,752.4,0.08028,0.2037,0.6546,0.1079,0.2107,0.6462],
+[1503,757.1,0.08298,0.2066,0.6589,0.1108,0.2138,0.6506]];
+A.farben = FARBEN; A.FILM = [1291, 1501];
+function roh(t) {
+  const n = FARBEN.length, x = Math.max(0, Math.min(n - 1, (t - FARBEN[0][0]) / 2)), i = Math.min(n - 2, x | 0), f = x - i, a = FARBEN[i], b = FARBEN[i + 1];
+  return a.map((v, k) => v + (b[k] - v) * f);
+}
+A.gamma = v => v <= .0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - .055;
+const blende = FARBEN && (() => { const e = roh(1501); return [Math.max(e[2], e[3], e[4]), Math.max(e[5], e[6], e[7])]; })();
+/* Farbe zur Zeit t mit fester Belichtung, 0 bis 1, fertig für den Bildschirm. p3 = true liefert Display-P3 */
+A.farbe = function (t, p3) { const r = roh(Math.max(1291, Math.min(1501, t))), o = p3 ? 5 : 2, m = blende[p3 ? 1 : 0]; return [0, 1, 2].map(k => A.gamma(Math.max(0, Math.min(1, r[o + k] / m)))); };
+/* Nur der Farbton, voll aufgehellt: für die Fäden */
+A.farbton = function (t) { const r = roh(Math.max(1293, Math.min(1501, t))), m = Math.max(r[2], r[3], r[4]) || 1; return [0, 1, 2].map(k => A.gamma(Math.max(0, r[2 + k] / m))); };
+A.welle = t => roh(Math.max(1291, Math.min(1501, t)))[1];
+A.uhr = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+
+/* ================= Aufträge aus der Seite, im Nebenprozess oder direkt ================= */
+let quelle = null;
+A.auftrag = function (m) {
+  if (m.art === 'beispiel' || m.art === 'quelle') {
+    quelle = m.ch ? { ch: A.annehmen(m.ch, m.fs), fs: m.fs } : A.beispiel(); const { ch, fs } = quelle;
+    return { ch: ch.map(x => x.slice()), fs, baender: A.baender(ch, fs, m.spalten), ton: A.startton(ch, fs, m.wucht) };
+  }
+  const { ch, fs } = quelle, aus = m.art === 'spiegel' ? A.zeitspiegel(ch, fs, m.o) : A.halbhalb(ch, m.runden);
+  return { ch: aus, fs, laut: A.lautheit(aus, fs) };
+};
+if (typeof G.document === 'undefined' && typeof G.importScripts === 'function') {
+  G.onmessage = e => { try { const a = A.auftrag(e.data), t = a.ch.map(x => x.buffer); G.postMessage({ nr: e.data.nr, a }, t); } catch (f) { G.postMessage({ nr: e.data.nr, fehler: String(f && f.message || f) }); } };
+}
+})(typeof globalThis !== 'undefined' ? globalThis : self);
+
+</script>
+<script>
+/* SEITE: laden, abspielen, Bild, Regler, Film. Gerechnet wird oben im Rechenkern (window.Abprall). */
+(() => {
+'use strict';
+const A = window.Abprall, $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+const ruhe = matchMedia('(prefers-reduced-motion: reduce)'), weit = matchMedia('(color-gamut: p3)');
+const klemme = (v, a, b) => v < a ? a : v > b ? b : v, mod = (a, n) => ((a % n) + n) % n, komma = (v, n) => v.toFixed(n);
+let samen = 20261230; const zufall = () => { samen = samen * 16807 % 2147483647; return samen / 2147483647; };
+A.NAMEN = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const css = c => 'rgb(' + c.map(v => Math.round(v * 255)).join(',') + ')';
+
+/* ---- Zum Mitnehmen ---- */
+if (MITNEHMEN.length) {
+  for (const m of MITNEHMEN) {
+    const li = document.createElement('li');
+    for (const [art, klasse, text] of [['h3', '', m.titel], ['p', '', m.satz], ['p', 'klein', m.wofuer && 'Good for: ' + m.wofuer], ['p', 'klein', m.stand && 'Status: ' + m.stand]])
+      if (text) { const e = document.createElement(art); e.className = klasse; e.textContent = text; li.append(e); }
+    $('#mitnehmen ul').append(li);
+  }
+  $('#mitnehmen').hidden = false;
+} else $('#mitnehmen').remove();
+
+/* ---- Rechnen im Nebenprozess, damit nichts ruckelt. Geht das nicht, rechnet die Seite selbst ---- */
+let helfer = null, nr = 0; const wartet = new Map();
+const direkt = o => setTimeout(() => { try { o.ja(A.auftrag(o.m)); } catch (e) { o.nein(e); } }, 0);
+try {
+  helfer = new Worker(URL.createObjectURL(new Blob([$('#kern').textContent], { type: 'text/javascript' })));
+  helfer.onmessage = e => { const o = wartet.get(e.data.nr); wartet.delete(e.data.nr); if (o) e.data.fehler ? o.nein(new Error(e.data.fehler)) : o.ja(e.data.a); };
+  helfer.onerror = () => { helfer = null; const rest = [...wartet.values()]; wartet.clear(); rest.forEach(direkt); };
+} catch (e) { helfer = null; }
+const auftrag = m => new Promise((ja, nein) => { const o = { m, ja, nein }; if (helfer) { wartet.set(++nr, o); helfer.postMessage({ ...m, nr }); } else direkt(o); });
+
+/* ================= Zustand ================= */
+const stand = A.stand = { b: 'spiegel', ton: 30, wucht: 9, art: 'hin', runden: [], g: .5, um: false };
+let quelle = null, ergebnis = null;          // quelle: {name, fs, n, K, beispiel}   ergebnis: {vor, um, M, fs, was}
+const loop = $('#loop'), melde = t => { $('#meldung').textContent = t || ''; };
+const was = () => stand.b === 'spiegel' ? { art: 'spiegel', o: { ton: A.tonHz(stand.ton), wucht: stand.wucht, art: stand.art } } : { art: 'halb', runden: stand.runden.slice() };
+const alsPuffer = (ch, fs) => { const p = new AudioBuffer({ length: ch[0].length, numberOfChannels: ch.length, sampleRate: fs }); ch.forEach((x, c) => p.copyToChannel(x, c)); return p; };
+const kanaele = p => Array.from({ length: p.numberOfChannels }, (_, c) => p.getChannelData(c));
+const klang = () => { if (!(stand.b === 'halb' && stand.um)) return ergebnis.vor; return ergebnis.um = ergebnis.um || alsPuffer(A.umgedreht(kanaele(ergebnis.vor)), ergebnis.fs); };
+
+/* Es rechnet immer nur einer, und immer der neueste Stand zuletzt. Beim Drehen kommt so etwa zehnmal je Sekunde ein neues Ergebnis. */
+const LEISE = -20;                           // LUFS: so laut spielt die Seite alles ab, das Beispiel wie deinen Loop
+let rechnet = null, nochmal = false, zuletzt = 0;
+function rechne() {
+  if (!quelle) return Promise.resolve();
+  nochmal = true;
+  return rechnet = rechnet || (async () => {
+    try {
+      while (nochmal) {
+        const rest = 100 - (performance.now() - zuletzt); if (rest > 0 && an) await new Promise(f => setTimeout(f, rest));
+        nochmal = false; const q = quelle, m = was(), uhr = setTimeout(() => melde('Calculating.'), 700);
+        let a; try { a = await auftrag(m); } finally { clearTimeout(uhr); if ($('#meldung').textContent === 'Calculating.') melde(''); }
+        if (q !== quelle) { nochmal = true; continue; }
+        const p = stelleJetzt(); ergebnis = { vor: alsPuffer(a.ch, a.fs), um: null, M: a.ch[0].length, fs: a.fs, was: JSON.stringify(m), pegel: Math.min(1, Math.pow(10, (LEISE - a.laut) / 20)) };
+        zuletzt = performance.now(); if (an) lege(null, .08); else stelle = mod(stelle, ergebnis.M); ruck(p); angesagt = 0; wach();
+      }
+    } catch (e) { melde('That did not work. Try a shorter sound.'); console.error(e); }
+    rechnet = null;
+  })();
+}
+
+/* ================= Abspielen. Ton gibt es erst nach einem Tippen auf den Knopf ================= */
+let ton = null, jetzt = null, an = false, stelle = 0;       // stelle in Abtastwerten, solange nichts läuft
+A.tonwerk = fs => { const K = window.AudioContext || window.webkitAudioContext; try { return new K({ sampleRate: fs }); } catch (e) { return new K(); } };
+const takt = t => Math.ceil(t * ton.sampleRate) / ton.sampleRate;
+const wo = t => jetzt ? mod((t - jetzt.t0) * jetzt.fs + jetzt.ab, jetzt.M) : stelle;
+const stelleJetzt = () => ergebnis ? (jetzt ? wo(ton.currentTime - (ton.outputLatency || 0)) : stelle) / ergebnis.M : 0;
+function ausblenden(q, t, d) {               // vom Wert aus, den die Einblendung bei t erreicht hat
+  const v = klemme((t - q.t0) / q.d, 0, 1) * q.v, g = q.g.gain;
+  g.cancelScheduledValues(t); g.linearRampToValueAtTime(v, t); g.linearRampToValueAtTime(0, t + d); q.src.stop(t + d + .02);
+}
+/* Legt das aktuelle Ergebnis auf, an derselben Stelle (hin = null) oder an einer neuen, und blendet das alte aus */
+function lege(hin, d) {
+  const p = klang(), t0 = takt(ton.currentTime + .012), q = { t0, d, v: ergebnis.pegel, M: p.length, fs: p.sampleRate, ab: Math.round(mod(hin == null ? wo(t0) : hin, p.length)) % p.length, g: ton.createGain(), src: ton.createBufferSource() };
+  q.g.gain.value = 0; q.g.gain.setValueAtTime(0, t0); q.g.gain.linearRampToValueAtTime(q.v, t0 + d);
+  q.src.buffer = p; q.src.loop = true; q.src.connect(q.g); q.g.connect(ton.destination); q.src.onended = () => q.g.disconnect(); q.src.start(t0, q.ab / q.fs);
+  if (jetzt) ausblenden(jetzt, t0, d); jetzt = q;
+}
+function spiele() {
+  if (!quelle) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}      // iPhone: auch bei stummem Schalter
+  if (!ton || ton.wunsch !== quelle.fs) {
+    if (ton) ton.close(); ton = A.tonwerk(quelle.fs); ton.wunsch = quelle.fs; jetzt = null;
+    ton.onstatechange = () => { if (an && ton.state === 'interrupted') halte(); };
+  }
+  if (ton.state !== 'running') ton.resume();
+  an = true; if (ergebnis) { const p = stelleJetzt(); lege(null, .05); ruck(p); } $('#spiel').textContent = 'Stop'; wach();
+}
+function halte() {
+  if (!an) return; an = false; $('#spiel').textContent = 'Play';
+  if (jetzt) { stelle = wo(ton.currentTime); ausblenden(jetzt, takt(ton.currentTime + .005), .07); jetzt = null; }
+  const t = ton; setTimeout(() => { if (!an && t.state === 'running') t.suspend(); }, 300);
+}
+$('#spiel').onclick = () => an ? halte() : spiele();
+let sprungZeit = 0, sprungUhr = 0;
+function springe(anteil, weich) {             // anteil 0 bis 1
+  if (!ergebnis) return; const vorher = stelleJetzt(), hin = Math.min(ergebnis.M - 1, anteil * ergebnis.M);
+  clearTimeout(sprungUhr);
+  if (jetzt) { const rest = 70 - (performance.now() - sprungZeit); if (rest <= 0) { sprungZeit = performance.now(); lege(hin, .035); } else sprungUhr = setTimeout(() => { sprungZeit = performance.now(); if (jetzt) lege(hin, .035); else stelle = hin; }, rest); }
+  else stelle = hin;
+  if (weich) ruck(vorher); wach();
+}
+
+/* ================= Laden und sichern ================= */
+const SPALTEN = 480;
+async function dekodiere(buf) {
+  const O = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  for (const r of [A.rateAusKopf(buf), 48000, 44100]) if (r) try {
+    const p = await new O(1, 1, r).decodeAudioData(buf.slice(0)); return { fs: p.sampleRate, ch: kanaele(p) };
+  } catch (e) {}
+  return null;
+}
+let ladung = 0;                              // Wird schnell hintereinander geladen, gilt die letzte Datei
+async function nimm(name, holen) {
+  const ich = ++ladung; halte(); melde('Reading.'); ziel.auf = 0; wach();
+  try {
+    const { a, lang } = await holen(); if (ich !== ladung) return;
+    const n = a.ch[0].length; quelle = { name, fs: a.fs, n, K: a.ch.length }; ergebnis = null; stelle = 0; stand.runden = []; stand.um = false;
+    huelle = a.baender; spitzen = huelle.e.map(e => e.reduce((a, b) => Math.max(a, b), 0)); stelleTon(a.ton); zeigeRunden(); zeigeUm(); await Promise.all([rechne(), new Promise(f => setTimeout(f, ruhe.matches ? 0 : 160))]); if (ich !== ladung) return; forme(); ziele(); ziel.auf = 1; wach();
+    $('#quelle-text').textContent = name ? `${name.length > 26 ? name.slice(0, 24) + '…' : name}, ${komma(n / a.fs, n / a.fs < 10 ? 2 : 1)} seconds.` : 'Example with calculated strings, 5 seconds.';
+    $('#zurueck').classList.toggle('weg', !name); melde(lang ? 'Your file is longer, so this is the first two minutes.' : '');
+  } catch (e) { if (ich !== ladung) return; ziel.auf = huelle ? 1 : 0; wach(); melde(e && e.fuerDich || 'Your browser cannot read this. Use WAV, M4A or MP3.'); }
+}
+const beispiel = () => nimm('', async () => ({ a: await auftrag({ art: 'beispiel', spalten: SPALTEN, wucht: stand.wucht }) }));
+const lade = A.lade = datei => nimm(datei.name.replace(/\.[^.]*$/, '') || 'Loop', async () => {
+  if (datei.size > 6e8) throw { fuerDich: 'This file is too big. Use two minutes of sound at most.' };
+  const buf = await datei.arrayBuffer(), k = A.wavLesen(buf) || A.aiffLesen(buf) || await dekodiere(buf); if (!k) throw 0;
+  const n = k.ch[0].length, max = Math.floor(A.LAENGSTENS * k.fs); if (n < k.fs * .05) throw { fuerDich: 'This sound is too short to turn around.' };
+  return { a: await auftrag({ art: 'quelle', ch: k.ch.slice(0, 2).map(x => n > max ? x.slice(0, max) : x), fs: k.fs, spalten: SPALTEN, wucht: stand.wucht }), lang: n > max };
+});
+$('#laden').onclick = () => $('#datei').click();
+$('#datei').onchange = e => { const f = e.target.files[0]; if (f) lade(f); e.target.value = ''; };
+$('#zurueck').onclick = beispiel;
+let ueber = 0; const mitDatei = e => e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files');
+addEventListener('dragenter', e => { if (mitDatei(e)) { e.preventDefault(); ueber++; document.body.classList.add('zieldrauf'); } });
+addEventListener('dragover', e => { if (mitDatei(e)) e.preventDefault(); });
+addEventListener('dragleave', e => { if (mitDatei(e) && --ueber <= 0) { ueber = 0; document.body.classList.remove('zieldrauf'); } });
+addEventListener('drop', e => { if (!mitDatei(e)) return; e.preventDefault(); ueber = 0; document.body.classList.remove('zieldrauf'); const f = e.dataTransfer.files[0]; if (f) { loop.scrollIntoView(); lade(f); } });
+
+function dateiname() {                       // jede Fassung bekommt ihren eigenen Namen
+  const n = stand.runden.length, p = stand.runden.map(g => Math.round(100 * g)), je = new Set(p).size > 1 ? p.join('-').slice(0, 60) : p[0];
+  return (quelle.name || 'example').replace(/[\\/:*?"<>|]+/g, ' ').trim() + (stand.b === 'spiegel' ? `_time-mirror_${A.tonName(stand.ton).replace('♯', 'sharp').replace('♭', 'b')}_lows${stand.wucht}${stand.art === 'hin' ? '' : '_on-top'}` : `_half_${n}${n === 1 ? 'round' : 'rounds'}${n ? '_' + je : ''}${stand.um ? '_backwards' : ''}`) + '.wav';
+}
+$('#sichern').onclick = async () => {
+  if (!quelle) return; if (!ergebnis || ergebnis.was !== JSON.stringify(was())) await rechne();
+  const p = klang(), name = dateiname(), d = new File([A.wavSchreiben(kanaele(p), p.sampleRate)], name, { type: 'audio/wav' });
+  /* Am iPad und iPhone über das Teilen-Menü: dort kann der Klang direkt in eine andere App */
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [d] })) {
+    try { await navigator.share({ files: [d] }); return melde('Shared.'); } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const u = URL.createObjectURL(d), l = document.createElement('a'); l.href = u; l.download = name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4);
+  melde(`Saved, ${komma(p.length / p.sampleRate, 1)} seconds.`);
+};
+
+/* ================= Bild: je Tonlage zwei Fäden. Tiefe Tonlagen schwingen lang, hohe kurz; der Ausschlag ist ihre Lautstärke ================= */
+const bild = $('#bild'), lein = $('#bild canvas'), z = lein.getContext('2d'), marke = $('#marke'), NB = 10, GAM = .55;
+const CREME = ['#f2e8d8', '#dccfb9', '#fff8ec', '#c9c4b4'], KUPFER = [[224, 138, 95], [203, 112, 72], [240, 166, 126]];
+const FAEDEN = []; for (let j = 0; j < NB; j++) for (let k = 0; k < 2; k++) FAEDEN.push({ j, h: .6 + .4 * zufall(), p: 6.283 * zufall(), q: [zufall(), zufall(), zufall(), zufall()], breit: (j < 3 ? 1.7 : j < 6 ? 1.25 : .85) * (.75 + .5 * zufall()), a: .55 + .45 * zufall(), y: (j - 4.5 + k * .5) * 1.2, c: k ? 1 + Math.floor(3 * zufall()) : 0 });
+let W = 0, H = 0, P = 0, formen = [], huelle = null, spitzen = [];
+const ist = { u: 0, auf: 0, k: 1, m: 1, v: new Array(NB).fill(1), r: new Array(NB).fill(0) }, ziel = { u: 0, auf: 0, k: 1, m: 1, v: new Array(NB).fill(1), r: new Array(NB).fill(0) };
+function forme() {
+  if (!huelle || !W) return; const w = W / 2, lang = klemme(w / 6, 42, 120), kurz = klemme(w / 105, 4.6, 6.6);
+  P = Math.round(klemme(W, 300, 1500));
+  formen = FAEDEN.map(f => {
+    const o = new Float32Array(P + 1), e = huelle.e[f.j], S = e.length, n = w / (lang * Math.pow(kurz / lang, f.j / (NB - 1)));
+    for (let i = 0; i <= P; i++) {
+      const s = i / P, x = s * (S - 1), k = Math.min(S - 2, x | 0), v = e[k] + (e[k + 1] - e[k]) * (x - k);
+      const beben = 1 + .17 * Math.sin(6.283 * (3.3 * s + f.q[0])) + .1 * Math.sin(6.283 * (8.1 * s + f.q[1]));
+      o[i] = Math.pow(v, GAM) * f.h * beben * Math.sin(6.283 * n * s + f.p + 1.1 * Math.sin(6.283 * (1.3 * s + f.q[2])) + .6 * Math.sin(6.283 * (3.7 * s + f.q[3])));
+    }
+    return o;
+  });
+}
+function ziele() {                            // wohin das Bild sich bewegt: dieselben Stärken, mit denen auch der Klang gerechnet wird
+  const f0 = A.tonHz(stand.ton), g = Math.pow(10, stand.wucht / 20), v = [], r = []; let max = 1e-9;
+  for (let j = 0; j < NB; j++) {
+    const f = huelle ? huelle.f[j] : 100;
+    if (stand.b === 'spiegel') { const s = A.staerke(f, f0, g), t = A.tiefensperre(f); v[j] = stand.art === 'hin' ? 1 : s.vor * t; r[j] = s.rueck * t; } else { v[j] = 1; r[j] = A.anteil(stand.runden); }
+    max = Math.max(max, (huelle ? spitzen[j] : 1) * Math.max(v[j], r[j]));
+  }
+  for (let j = 0; j < NB; j++) { ziel.v[j] = Math.pow(v[j] / max, GAM); ziel.r[j] = Math.pow(r[j] / max, GAM); }
+  ziel.u = stand.b === 'spiegel' && stand.art === 'hin' ? 0 : 1; ziel.k = stand.b === 'spiegel' ? 1 : 0; ziel.m = stand.b === 'halb' && stand.um ? -1 : 1; wach();
+}
+function male() {
+  z.clearRect(0, 0, W, H); if (!formen.length) return;
+  const breit = W * (1 + ist.u) / 2, ab = W - breit, mitte = H / 2, hoch = H * .47 * ist.auf, m = ist.m, X = x => W / 2 + (x - W / 2) * m;
+  const lauf = [0, 1, 2].map(n => { const l = z.createLinearGradient(X(ab), 0, X(W), 0); for (let i = 0; i <= 6; i++) { const d = A.farbton(1318 + 183 * i / 6), k = KUPFER[n]; l.addColorStop(i / 6, 'rgb(' + d.map((c, q) => Math.round((c * 255 * .78 + 55) * ist.k + k[q] * (1 - ist.k))).join(',') + ')'); } return l; });
+  z.lineJoin = 'round'; const dx = breit / P, je = Math.max(1, Math.floor(.9 / dx));
+  FAEDEN.forEach((f, t) => {
+    const o = formen[t];
+    for (let rueck = 1; rueck >= 0; rueck--) {
+      const s = rueck ? ist.r[f.j] : ist.v[f.j], g = s * hoch, x0 = rueck ? ab : 0;
+      z.globalAlpha = f.a * (rueck ? klemme(.25 * (1 - ist.u) + s * 3, 0, 1) : 1); if (z.globalAlpha < .01) continue;
+      z.strokeStyle = rueck ? lauf[f.c % 3] : CREME[f.c]; z.lineWidth = f.breit; z.beginPath();
+      for (let i = 0; i <= P; i += je) z.lineTo(X(x0 + i * dx), mitte + f.y + g * o[rueck ? P - i : i]);
+      z.stroke();
+    }
+  });
+}
+new ResizeObserver(() => {
+  const w = bild.clientWidth, h = bild.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; const d = Math.min(devicePixelRatio || 1, 2.5);
+  lein.width = Math.round(w * d); lein.height = Math.round(h * d); z.setTransform(lein.width / w, 0, 0, lein.height / h, 0, 0); forme(); male(); wach();
+}).observe(bild);
+
+/* Die Marke: läuft mit dem Klang. Springt die Stelle, gleitet sie dorthin */
+let gleiten = 0, zieht = null, angesagt = 0;
+const ruck = vorher => { if (!ruhe.matches && zieht == null) gleiten += vorher - stelleJetzt(); };
+function zeigeMarke(dt) {
+  const p = zieht != null ? zieht : stelleJetzt(); gleiten *= Math.exp(-dt / .07); if (Math.abs(gleiten) < 5e-4) gleiten = 0;
+  marke.style.transform = `translateX(${(klemme(p + gleiten, 0, 1) * W).toFixed(1)}px)`;
+  if (ergebnis && performance.now() - angesagt > 900) { angesagt = performance.now(); bild.setAttribute('aria-valuenow', Math.round(100 * p)); bild.setAttribute('aria-valuetext', `${komma(p * ergebnis.M / ergebnis.fs, 1)} of ${komma(ergebnis.M / ergebnis.fs, 1)} seconds`); }
+}
+let raf = 0, alt = 0;
+function bewege(t) {
+  const dt = klemme((t - alt) / 1000, 0, .05); alt = t; const f = ruhe.matches ? 1 : 1 - Math.exp(-dt / .11); let fern = 0;
+  const zu = (a, b, k) => { const d = b[k] - a[k]; if (Math.abs(d) < 8e-4) a[k] = b[k]; else { a[k] += d * f; } if (d) fern = Math.max(fern, Math.abs(d)); };
+  for (const k of ['u', 'auf', 'k', 'm']) zu(ist, ziel, k); for (let j = 0; j < NB; j++) { zu(ist.v, ziel.v, j); zu(ist.r, ziel.r, j); }
+  if (fern) male(); zeigeMarke(dt); raf = fern || an || gleiten || zieht != null ? requestAnimationFrame(bewege) : 0;
+}
+function wach() { if (!raf) { alt = performance.now(); raf = requestAnimationFrame(bewege); } }
+
+const anteilBei = e => { const r = bild.getBoundingClientRect(); return klemme((e.clientX - r.left) / r.width, 0, .9999); };
+bild.addEventListener('pointerdown', e => { if (e.button) return; bild.setPointerCapture(e.pointerId); const p = anteilBei(e); springe(p, true); bild.dataset.x = e.clientX; });
+bild.addEventListener('pointermove', e => { if (!bild.hasPointerCapture(e.pointerId)) return; if (zieht == null && Math.abs(e.clientX - bild.dataset.x) < 4) return; zieht = anteilBei(e); springe(zieht); });
+for (const n of ['pointerup', 'pointercancel']) bild.addEventListener(n, () => { if (zieht != null) { const p = zieht; zieht = null; springe(p); } wach(); });
+bild.addEventListener('keydown', e => {
+  const d = { ArrowRight: 1 / 32, ArrowUp: 1 / 32, ArrowLeft: -1 / 32, ArrowDown: -1 / 32, PageUp: 1 / 8, PageDown: -1 / 8 }[e.key];
+  if (d) springe(mod(stelleJetzt() + d, 1), true); else if (e.key === 'Home' || e.key === 'End') springe(e.key === 'End' ? .5 * (stand.art === 'hin' && stand.b === 'spiegel') : 0, true); else if (e.key === ' ' || e.key === 'Enter') an ? halte() : spiele(); else return;
+  e.preventDefault();
+});
+
+/* ================= Regler: das echte Feld für Tastatur und Vorlesen, die ganze Bahn für den Daumen ================= */
+function schieber(id, beim) {
+  const e = $('#' + id), b = e.parentNode, min = +e.min, max = +e.max, step = +e.step;
+  const neu = () => { b.style.setProperty('--p', (e.value - min) / (max - min)); beim(+e.value, e); };
+  const selbst = () => { b.classList.remove('sanft'); e.dataset.selbst = 1; neu(); };
+  const setz = x => { const r = b.getBoundingClientRect(), k = b.querySelector('.knauf').offsetWidth, v = min + Math.round(klemme((x - r.left - k / 2) / (r.width - k), 0, 1) * (max - min) / step) * step; if (v !== +e.value) { e.value = v; selbst(); } };
+  b.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); b.setPointerCapture(ev.pointerId); b.classList.add('zieht', 'hand'); e.focus({ preventScroll: true }); setz(ev.clientX); });
+  b.addEventListener('pointermove', ev => { if (b.hasPointerCapture(ev.pointerId)) setz(ev.clientX); });
+  for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => b.classList.remove('zieht'));
+  e.addEventListener('keydown', () => b.classList.remove('hand')); e.addEventListener('input', selbst); neu();
+  return v => { if (v == null || v === +e.value || e.dataset.selbst) return; b.classList.add('sanft'); e.value = v; neu(); };   // stellt die Seite nur, solange niemand selbst gedreht hat
+}
+const anders = () => { ziele(); rechne(); };
+const stelleTon = schieber('ton', (v, e) => { stand.ton = v; const hz = A.tonHz(v), n = A.tonName(v), t = komma(hz, hz < 100 ? 1 : 0).replace('.0', '') + ' Hz'; $('#ton-wert').innerHTML = `<b>${n}</b> ${t}`; e.setAttribute('aria-valuetext', n + ', ' + t); anders(); });
+schieber('wucht', (v, e) => { stand.wucht = v; $('#wucht-wert').textContent = v + ' dB'; e.setAttribute('aria-valuetext', v + ' decibels'); anders(); });
+schieber('dazu', (v, e) => { stand.g = v / 100; $('#dazu-wert').textContent = v + '%'; e.setAttribute('aria-valuetext', v + ' percent'); });
+for (const e of $$('[name=art]')) { e.onchange = () => { stand.art = loop.dataset.art = e.value; $('#art-text').textContent = e.value === 'hin' ? 'First your loop, then its mirror image. Exactly twice as long.' : 'Both at once. Exactly as long as your loop.'; anders(); }; e.checked = e.value === stand.art; }
+for (const e of $$('[name=b]')) { e.onchange = () => { stand.b = loop.dataset.b = e.value; $('#regler-spiegel').inert = e.value !== 'spiegel'; $('#regler-halb').inert = e.value !== 'halb'; anders(); }; e.checked = e.value === stand.b; }
+
+/* ---- Halb plus halb ---- */
+let gezeigt = 0, zaehler = 0;
+function zeigeRunden() {
+  const n = stand.runden.length, q = A.anteil(stand.runden), summe = Math.round(100 * stand.runden.reduce((a, b) => a + b, 0)), fertig = n ? A.prozentText(q).replace(',', '.') : '0', von = gezeigt, t0 = performance.now(), stellen = (fertig.split('.')[1] || '').length; gezeigt = 100 * q;
+  $('#ohne').textContent = !n ? 'So far it is only your loop.' : `Simply added up it would ${n === 1 ? 'also ' : ''}be ${summe}%.`;
+  $('#runde').textContent = n ? 'Another round' : 'One round'; $('#vorn').classList.toggle('weg', !n); if (!n && document.activeElement === $('#vorn')) $('#runde').focus({ preventScroll: true }); $('#prozent').parentNode.style.setProperty('--k', fertig.length);
+  const s = $('#strecke'), knoten = s.querySelectorAll('b'); for (let i = n; i < knoten.length; i++) knoten[i].remove();
+  if (knoten.length < n) { const b = document.createElement('b'); b.style.left = 100 * A.anteil(stand.runden.slice(0, -1)) + '%'; s.append(b); b.offsetWidth; b.style.left = 100 * q + '%'; }
+  cancelAnimationFrame(zaehler); const zahl = $('#prozent'); if (ruhe.matches || !n) { zahl.textContent = fertig; return; }
+  const zaehle = t => { const x = klemme((t - t0) / 480, 0, 1), y = 1 - Math.pow(1 - x, 3); zahl.textContent = x < 1 ? komma(Math.min(von + (gezeigt - von) * y, 99.999999), stellen) : fertig; if (x < 1) zaehler = requestAnimationFrame(zaehle); }; zaehler = requestAnimationFrame(zaehle);
+}
+function zeigeUm() { $('#um').textContent = stand.um ? 'Forwards again' : 'Hear it backwards'; ziele(); }
+$('#runde').onclick = () => { if (stand.runden.length >= 40) return; stand.runden.push(stand.g); zeigeRunden(); anders(); };
+$('#vorn').onclick = () => { stand.runden = []; zeigeRunden(); anders(); };
+$('#um').onclick = () => { stand.um = !stand.um; zeigeUm(); if (!an) spiele(); else if (ergebnis) lege(null, .08); };
+
+/* ================= Der erste Farbaufgang ================= */
+/* Beim Runden auf 256 Stufen entscheidet je Bildpunkt ein Zufallswert, ob auf oder ab. Höchstens eine Stufe, dafür keine sichtbaren Ringe. */
+const SCHATTEN = ['#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}',
+  '#version 300 es\nprecision highp float;precision highp int;uniform vec3 c;uniform uint n;out vec4 o;\nuvec3 w(uvec3 v){v=v*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;return v;}\nvoid main(){vec3 r=vec3(w(uvec3(uvec2(gl_FragCoord.xy),n))>>8u)/16777216.;o=vec4(floor(c*255.+r)/255.,1.);}'];
+function malerGl(C, p3) {
+  const g = C.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' }); if (!g) return null;
+  if (p3 && 'drawingBufferColorSpace' in g) g.drawingBufferColorSpace = 'display-p3'; else p3 = false;
+  const pr = g.createProgram(); [g.VERTEX_SHADER, g.FRAGMENT_SHADER].forEach((a, i) => { const s = g.createShader(a); g.shaderSource(s, SCHATTEN[i]); g.compileShader(s); g.attachShader(pr, s); }); g.linkProgram(pr);
+  if (!g.getProgramParameter(pr, g.LINK_STATUS)) return null; g.useProgram(pr); const c = g.getUniformLocation(pr, 'c'), n = g.getUniformLocation(pr, 'n');
+  return { art: 'webgl2', p3, g, male: (f, k) => { g.viewport(0, 0, C.width, C.height); g.uniform3f(c, f[0], f[1], f[2]); g.uniform1ui(n, k); g.drawArrays(g.TRIANGLES, 0, 3); },
+    lies: () => { const b = new Uint8Array(C.width * C.height * 4); g.readPixels(0, 0, C.width, C.height, g.RGBA, g.UNSIGNED_BYTE, b); return b; } };
+}
+const raum = p3 => p3 ? { colorSpace: 'display-p3' } : undefined;
+function maler2d(C, p3) {
+  let g = null; try { g = C.getContext('2d', { alpha: false, ...raum(p3) }); } catch (e) {} if (!g) return null; if (p3 && !(g.getContextAttributes && g.getContextAttributes().colorSpace === 'display-p3')) p3 = false;
+  const K = 160, k = document.createElement('canvas'); k.width = k.height = K; const kg = k.getContext('2d', { alpha: false, ...raum(p3) }), d = kg.createImageData(K, K, raum(p3));
+  return { art: '2d', p3, male: f => { kornig(d.data, K, K, () => f); kg.putImageData(d, 0, 0); g.fillStyle = g.createPattern(k, 'repeat'); g.setTransform(1, 0, 0, 1, -Math.floor(Math.random() * K), -Math.floor(Math.random() * K)); g.fillRect(0, 0, C.width + K, C.height + K); }, lies: () => g.getImageData(0, 0, C.width, C.height, raum(p3)).data };
+}
+function kornig(d, w, h, farbe) { for (let x = 0; x < w; x++) { const f = farbe(x); for (let y = 0, i = x * 4; y < h; y++, i += w * 4) { for (let q = 0; q < 3; q++) d[i + q] = Math.floor(Math.min(255, f[q] * 255 + Math.random())); d[i + 3] = 255; } } }
+
+const film = A.film = (() => {
+  const E = $('#film'), uhr = $('#film-uhr b'), kopf = $('meta[name=theme-color]'); let C = null, m = null, raf = 0, t0 = 0, vor = 0, letzte = 0, bilder = 0, still = 0, sperre = null, warVoll = false, her = null, laeuft = false, zu = 0;
+  const neu = nur2d => { if (C) C.remove(); C = document.createElement('canvas'); E.prepend(C); m = (!nur2d && malerGl(C, weit.matches)) || null; if (!m) { if (!nur2d) { C.remove(); C = document.createElement('canvas'); E.prepend(C); } m = maler2d(C, weit.matches); } C.addEventListener('webglcontextlost', () => { if (laeuft) { neu(true); masse(); } }); };
+  const masse = () => { const d = devicePixelRatio || 1; C.width = Math.max(1, Math.round(E.clientWidth * d)); C.height = Math.max(1, Math.round(E.clientHeight * d)); vor = 0; };
+  const zeit = () => klemme(1291 + (performance.now() - t0) / 1000, 1291, 1501);
+  function bild(t) { const f = A.farbe(t, m && m.p3); if (m) m.male(f, ruhe.matches ? 7 : ++bilder); else E.style.background = css(f); uhr.textContent = A.uhr(t); E.classList.toggle('hell', .2126 * f[0] ** 2.2 + .7152 * f[1] ** 2.2 + .0722 * f[2] ** 2.2 > .19); return f; }
+  function lauf(j) { if (!laeuft) return; raf = requestAnimationFrame(lauf); const t = zeit(); if (j - vor < (t === letzte ? 1000 : 30)) return; vor = j; letzte = t; bild(t); }
+  function zeig() { E.classList.add('zeig'); clearTimeout(still); still = setTimeout(() => E.classList.remove('zeig'), 3000); }
+  const halteWach = () => { try { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(s => { if (laeuft) sperre = s; else s.release(); }).catch(() => {}); } catch (e) {} };
+  const weg = () => { clearTimeout(zu); zu = 0; E.hidden = true; E.classList.remove('auf', 'hell'); if (C) C.remove(); C = m = null; };
+  function los(ab) {
+    if (laeuft) return; if (zu) weg(); laeuft = true; warVoll = false; her = document.activeElement; E.hidden = false; $('#seite').inert = $('#kopf').inert = true; maus = null; document.documentElement.style.overflow = 'hidden'; kopf.content = '#000000';
+    neu(false); masse(); t0 = performance.now() - ((ab || 1291) - 1291) * 1000; bild(zeit()); zeig(); halteWach(); raf = requestAnimationFrame(lauf);
+    const voll = E.requestFullscreen || E.webkitRequestFullscreen; try { const v = voll && voll.call(E); if (v && v.catch) v.catch(() => {}); } catch (e) {}
+    $('#film-aus').focus({ preventScroll: true }); $('#film-aus').blur();
+  }
+  function ende() {
+    if (!laeuft) return; laeuft = false; cancelAnimationFrame(raf); clearTimeout(still); E.classList.remove('zeig'); if (sperre) { sperre.release().catch(() => {}); sperre = null; }
+    try { if (document.fullscreenElement || document.webkitFullscreenElement) { const v = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (v && v.catch) v.catch(() => {}); } } catch (e) {}
+    E.classList.add('auf'); zu = setTimeout(weg, ruhe.matches ? 0 : 350);
+    $('#seite').inert = $('#kopf').inert = false; document.documentElement.style.overflow = ''; kopf.content = '#0b2426'; if (her) her.focus({ preventScroll: true });
+  }
+  let maus = null; E.addEventListener('pointerdown', zeig);
+  E.addEventListener('pointermove', e => { const m = [e.clientX, e.clientY], weg = maus && Math.abs(m[0] - maus[0]) + Math.abs(m[1] - maus[1]); if (maus && weg < 2) return; if (maus) zeig(); maus = m; });
+  $('#film-aus').onclick = ende; $('#film-an').onclick = () => los();
+  addEventListener('keydown', e => { if (!laeuft) return; if (e.key === 'Escape') ende(); else zeig(); });
+  for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { if (document.fullscreenElement || document.webkitFullscreenElement) { warVoll = true; if (laeuft) masse(); } else if (warVoll) ende(); });
+  addEventListener('resize', () => { if (laeuft) masse(); }); document.addEventListener('visibilitychange', () => { if (laeuft) halteWach(); });
+  /* Zum Nachmessen: ein Bild zur Zeit t malen und die Bildpunkte zurücklesen */
+  const probe = (t, nur2d, b = 400, h = 300) => { const c0 = document.createElement('canvas'); c0.width = b; c0.height = h; const x = nur2d === true ? maler2d(c0, weit.matches) : nur2d === 'srgb' ? malerGl(c0, false) : malerGl(c0, weit.matches), f = A.farbe(t, x.p3); x.male(f, 1); const d = x.lies(), s = [0, 0, 0], lo = [255, 255, 255], hi = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let q = 0; q < 3; q++) { s[q] += d[i + q]; lo[q] = Math.min(lo[q], d[i + q]); hi[q] = Math.max(hi[q], d[i + q]); } return { art: x.art, p3: x.p3, t, mittel: s.map(v => v / (d.length / 4)), lo, hi, soll: f.map(v => v * 255) }; };
+  return { los, ende, probe, zeit, get laeuft() { return laeuft; }, get maler() { return m; } };
+})();
+
+/* ---- Der Streifen: der ganze Verlauf auf einen Blick, über ein paar Sekunden gemittelt, sonst sähe man auf engem Raum Kanten ---- */
+{ const S = $('#streifen'); let w0 = 0, uhr = 0;
+  const weich = (t, p3) => { const s = [0, 0, 0]; let g = 0; for (let d = -5; d <= 5; d += .5) { const k = 1 + Math.cos(Math.PI * d / 5.5), f = A.farbe(t + d, p3); g += k; for (let q = 0; q < 3; q++) s[q] += k * f[q]; } return s.map(v => v / g); };
+  const zeichne = () => { const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(S.clientWidth * d), h = Math.round(S.clientHeight * d); if (!w || w * h === w0) return; w0 = w * h; S.width = w; S.height = h; let g = null; try { g = S.getContext('2d', { alpha: false, ...raum(weit.matches) }); } catch (e) {} g = g || S.getContext('2d');
+    const p3 = !!(weit.matches && g.getContextAttributes && g.getContextAttributes().colorSpace === 'display-p3'), b = g.createImageData(w, h, raum(p3)); kornig(b.data, w, h, x => weich(1291 + 210 * x / (w - 1), p3)); g.putImageData(b, 0, 0); };
+  new ResizeObserver(() => { clearTimeout(uhr); uhr = setTimeout(zeichne, w0 ? 120 : 0); }).observe(S); }
+
+/* ---- Kopf: Fäden durch eine Engstelle. Ihre Form ist der Abprall selbst: erst enger, dann wieder weit (x'' = 2/3 x^-5) ---- */
+{ const T = $('#taille'), g = T.getContext('2d'); let wh = '';
+  const weite = []; { let x = 1, v = 0; const h = .02; for (let i = 0; i < 4000; i++) { weite.push(x); const a = q => 2 / 3 * Math.pow(q, -5), k1 = a(x), m1 = x + v * h / 2, k2 = a(m1), m2 = x + (v + k1 * h / 2) * h / 2, k3 = a(m2), m3 = x + (v + k2 * h / 2) * h, k4 = a(m3); x += h * (v + h * (k1 + k2 + k3) / 6); v += h * (k1 + 2 * k2 + 2 * k3 + k4) / 6; } }
+  const N = 46, F = Array.from({ length: N }, (_, i) => ({ y: ((i + .5) / N * 2 - 1) + (zufall() - .5) * .05, b: .6 + 1.3 * zufall() ** 2, a: .35 + .6 * zufall(), p: 6.283 * zufall(), q: 6.283 * zufall(), k: zufall() < .5, c: Math.floor(4 * zufall()) }));
+  new ResizeObserver(() => {
+    const w = T.clientWidth, h = T.clientHeight; if (!w || wh === w + 'x' + h) return; wh = w + 'x' + h; const d = Math.min(devicePixelRatio || 1, 2.5); T.width = Math.round(w * d); T.height = Math.round(h * d); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    const schmal = w < 760, cx = w * (schmal ? .56 : .6), cy = schmal ? Math.min(150, h * .22) : h * .33, eng = schmal ? 7 : 11, mass = schmal ? 13 : 24;
+    for (const f of F) {
+      const l = g.createLinearGradient(0, 0, w, 0), hin = CREME[f.c], raus = f.k ? css(KUPFER[f.c % 3].map(v => v / 255)) : hin; l.addColorStop(0, hin + '00'); l.addColorStop(cx / w * .55, hin); l.addColorStop(cx / w, hin); l.addColorStop(Math.min(.98, cx / w + .06), raus); l.addColorStop(1, raus);
+      g.strokeStyle = l; g.globalAlpha = f.a; g.lineWidth = f.b; g.beginPath();
+      for (let x = -4; x <= w + 4; x += 3) { const e = (x - cx) / mass, i = Math.min(3990, Math.abs(e) / .02), r = weite[i | 0] + (weite[(i | 0) + 1] - weite[i | 0]) * (i % 1), u = Math.abs(x - cx) / w; g.lineTo(x, cy + f.y * eng * r + Math.sin(x / w * 5 + f.p) * h * .02 * u + Math.sin(x / w * 13 + f.q) * h * .009 * u); }
+      g.stroke();
+    }
+  }).observe(T); }
+
+A.seite = { stand, spiele, halte, springe, rechne, bild: { ist, ziel, male, get W() { return W; } }, get an() { return an; }, get ergebnis() { return ergebnis; }, get quelle() { return quelle; }, get ton() { return ton; }, get jetzt() { return jetzt; }, get stelle() { return stelleJetzt(); }, get helfer() { return !!helfer; }, dateiname, klang };
+beispiel();
+})();
+
+</script>
+</body>
+</html>

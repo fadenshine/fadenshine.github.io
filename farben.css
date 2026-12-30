@@ -1,0 +1,12 @@
+/* Alle Farben der ganzen Seite: warmer Wald. Hier tauschen, dann python3 bau.py. Gilt für Startseite, Kopfzeile und alle Experimente. Die helle Fassung liegt in sicherung/. */
+:root{color-scheme:dark;
+/* je Reiter ein Ton (--p-…), Startbild (--hero…), sechs Fäden (--f…), Experimente (--d-…) */
+--paper:#211c22;--ink:#fbf2e4;--soft:#d6c3b5;--accent:#f6c667;--line:rgba(255,232,205,.17);--menu:#2e2730;
+--p-home:#211c22;--p-music:#291d22;--p-visuals:#241d29;--p-play:#1f2029;--p-pseudoscience:#26201f;--p-shop:#28221f;--p-log:#212022;--p-about:#271e22;
+--night:#130f14;--light:#fbf2e4;--foot-soft:#bba99d;--foot-accent:#f6c667;
+--hero1:#1c1416;--hero2:#3a2624;--hero3:#9a6348;
+--f1:#f6c667;--f2:#f0936a;--f3:#ffe3ae;--f4:#e2716a;--f5:#cdbf7a;--f6:#f7b48c;--thread:#f0a56c;
+--d-bg:#170f12;--d-menu:#241a1d;--d-line:#3b2c2e;--d-text:#fbf2e4;--d-soft:#c0ada1;--d-gold:#f3d75f;--d-ice:#7fb3da;--d-thought:#ff8d7a;--d-green:#6cc3b4;
+/* gefüllter Knopf und seine Schrift */
+--btn:#fbf2e4;--btnt:#130f14;
+}

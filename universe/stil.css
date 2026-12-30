@@ -1,0 +1,74 @@
+@font-face{font-family:Besley;src:url("schriften/Besley[wght].ttf") format("truetype");font-weight:400 900;font-display:block}@font-face{font-family:Hanken;src:url("schriften/HankenGrotesk[wght].ttf") format("truetype");font-weight:100 900;font-display:block}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#F2E3C6;font:400 15px/1.45 Hanken,"Avenir Next","Avenir","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+#bild{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}#bild:active{cursor:grabbing}.ruhig #bild{cursor:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#regler,#oben,#marke{transition:opacity .9s}.ruhig #regler,.ruhig #oben,.ruhig #marke,.film #regler,.film #oben{opacity:0}.ruhig #regler,.ruhig #oben,.film #regler,.film #oben{pointer-events:none}
+#oben{position:fixed;top:24px;right:30px;display:flex;gap:26px;font-size:13px;text-shadow:0 0 8px #000}#oben button{opacity:.6}#oben button:hover{opacity:1}
+#regler{position:fixed;right:34px;top:50%;height:min(56vh,480px);transform:translateY(-50%);width:120px;touch-action:none;cursor:ns-resize}
+#strecke{position:absolute;right:0;top:44px;bottom:0;width:1px;background:linear-gradient(#F2E3C600,#F2E3C666 8%,#F2E3C666)}#strecke span{position:absolute;right:13px;transform:translateY(50%);font-size:11px;white-space:nowrap;opacity:.5}#strecke span:after{content:"";position:absolute;right:-13px;top:50%;width:7px;height:1px;background:#F2E3C6}
+#knopf{position:absolute;right:-5px;width:11px;height:11px;border-radius:50%;background:#f4e7cd;transform:translateY(50%);box-shadow:0 0 14px #f4c98a88}
+#versuch{position:absolute;right:-8px;top:-14px;font-size:12px;line-height:1.25;text-align:right;opacity:.6;padding:6px 8px}#versuch:hover{opacity:1}#versuch.an{opacity:1;color:#D98A66}
+#marke,#heim{position:fixed;left:0;top:0;pointer-events:none;text-shadow:0 0 10px #000,0 0 3px #000}#marke i,#heim i{position:absolute;width:26px;height:26px;left:-13px;top:-13px;border:1px solid #F2E3C6;border-color:#F2E3C699 transparent;border-radius:3px;opacity:.75}#heim i{width:14px;height:14px;left:-7px;top:-7px;border:0}
+#marke div{position:absolute;left:24px;top:-13px;white-space:nowrap}#marke.links div{left:auto;right:24px;text-align:right}#marke b{font-weight:400;font-size:16px;display:block}#marke span,#marke em{display:block;font-size:13px;opacity:.75;font-style:normal}#marke button{pointer-events:auto;margin-top:7px;padding:4px 12px;border:1px solid #F2E3C655;border-radius:14px;font-size:13px}#marke button:hover{background:#F2E3C622}.film #marke button{display:none}
+#heim span{position:absolute;left:16px;top:-12px;font-size:15px;letter-spacing:.03em}#heim{transition:opacity 1.5s}
+#satz{position:fixed;left:8%;right:8%;bottom:17vh;text-align:center;font-size:clamp(18px,2vw,25px);line-height:1.5;opacity:0;transition:opacity 1.3s;pointer-events:none;text-shadow:0 0 18px #000,0 0 4px #000;white-space:pre-line}#satz.da{opacity:.95}#satz small{font-size:.68em;opacity:.7;display:block}
+#kurz{position:fixed;left:40px;top:50%;transform:translateY(-50%);font-size:14px;line-height:2.05;opacity:0;transition:opacity 1.2s;pointer-events:none;text-shadow:0 0 10px #000,0 0 3px #000}#kurz.da{opacity:.9}kbd{font:inherit;font-weight:500;color:#f4d9a8;display:inline-block;min-width:112px}
+.blatt{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,90vw);max-height:80vh;overflow:auto;background:#07080bee;border:1px solid #F2E3C622;border-radius:6px;padding:30px 36px}.blatt h2{font-weight:300;font-size:24px;margin:0 0 16px}.blatt table{border-collapse:collapse;width:100%}.blatt td,.blatt th{padding:5px 14px 5px 0;text-align:left;font-weight:300;vertical-align:top}.blatt th{opacity:.55;font-size:12px}.blatt p{margin:16px 0 0;opacity:.8}.blatt .fuss button{margin:18px 20px 0 0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#F2E3C655}
+.schmal{width:min(460px,90vw);text-align:center}.schmal p{margin:0 0 14px;opacity:1}.schmal input{width:100%;background:none;border:0;border-bottom:1px solid #F2E3C655;color:#fff;font:400 26px Hanken,"Avenir Next",sans-serif;text-align:center;padding:6px;outline:0}.schmal small{display:block;margin-top:14px;opacity:.6}
+.eintrag{display:flex;gap:18px;padding:12px 0;border-top:1px solid #F2E3C618;align-items:center}.eintrag img{width:132px;height:82px;object-fit:cover;border-radius:3px;background:#111}.eintrag div{flex:1}.eintrag b{font-weight:400;font-size:17px}.eintrag span{display:block;font-size:13px;opacity:.7}.eintrag button{font-size:13px;opacity:.8;border:1px solid #F2E3C644;border-radius:14px;padding:4px 12px}.eintrag.wahl{background:#F2E3C614}
+#fehler{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:10vw}
+[hidden]{display:none!important}
+#heim i{width:5px;height:5px;left:-3px;top:-3px;border:0;border-radius:50%;background:#F2E3C6;opacity:1;box-shadow:0 0 0 3px #0006,0 0 10px 3px #0008}
+/* Schrift bleibt auch vor Hellem lesbar: ein enger, feiner Schatten, kein Fleck dahinter */
+#oben,#satz,#kurz,#marke,#heim,#regler{text-shadow:0 0 1px #000,0 0 2px #000c,0 1px 3px #000b,0 0 6px #0009}#satz small{font-weight:500;opacity:.95}
+#marke div{position:absolute}#kurz{position:fixed}
+#satz{width:max-content;max-width:84vw;left:50%;right:auto;transform:translateX(-50%)}
+#marke b{font-size:17px}#marke span,#marke em{font-size:14px;opacity:.9}#marke button{background:#0008}
+#regler #strecke span{opacity:.75;font-size:12px}#versuch{opacity:.8}
+#wahl{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}#wahl button{font-size:25px;padding:10px 26px;opacity:.95}#wahl button:hover{color:#ffe3b0}#wahl p{margin:-10px 0 26px;opacity:.75}#wneu{opacity:.75!important;font-size:19px!important}#wahl small{margin-top:26px;opacity:.55}
+.wahl #regler,.wahl #oben{opacity:0;pointer-events:none}
+#warte{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;opacity:.4;letter-spacing:.06em}
+/* Solange die kleine Tastenliste links steht, wartet die Schrift der Marke dahinter */
+#marke div,#heim span{transition:opacity .8s}#marke.warten div,#heim.warten span{opacity:0}#marke.warten button{pointer-events:none}
+/* Niedergehen */
+#landen{position:fixed;left:50%;bottom:24vh;transform:translateX(-50%);font-size:15px;padding:6px 18px;border:1px solid #F2E3C644;border-radius:16px;background:#0006;text-shadow:0 0 4px #000,0 0 10px #000;opacity:0;pointer-events:none;transition:opacity 1.2s}#landen.da{opacity:.9;pointer-events:auto}#landen:hover{background:#F2E3C622}.ruhig #landen.da{opacity:.45}.unten.ruhig #landen.da,.film #landen{opacity:0;pointer-events:none}
+#satz{bottom:31vh;font-family:Besley,Superclarendon,Georgia,serif;font-size:clamp(17px,1.65vw,25px)}#satz small{font-family:Hanken,"Avenir Next",sans-serif}#satz.da,#kurz.da{opacity:1}#satz small{opacity:.88}
+.fallt #regler,.fallt #marke,.fallt #landen,.fallt #oben{opacity:0!important;pointer-events:none!important}.fallt #marke button{pointer-events:none}
+.unten #satz,.unten #kurz,.unten #oben{text-shadow:0 0 1px #000,0 0 2px #000c,0 1px 3px #000b,0 0 6px #0009}.unten #satz small,.unten #kurz{font-weight:500}.unten #oben button{opacity:.92;font-weight:500}
+.unten #regler{opacity:0;pointer-events:none}
+
+.zusehen #bild{cursor:none}.zusehen #marke{opacity:0}
+.rein #heim,.rein #kurz{opacity:0!important}.leer #satz,.still #satz{opacity:0!important}.still #btempo div:nth-child(n){font-size:calc(19*var(--e));opacity:.8}
+#wzu{opacity:.75!important;font-size:19px!important}
+.blatt h2,#marke b,.eintrag b,#wahl button{font-family:Besley,Superclarendon,Georgia,serif;font-weight:500}
+@media(max-width:760px){#regler{right:16px}#oben{right:16px;left:16px;gap:14px;flex-wrap:wrap;justify-content:flex-end}}
+/* Bordanzeige: Schrift, eine Saite, eine Linie. Keine Kästen, kein Leuchten. --e ist die Bildhöhe durch 1080 */
+#bord{position:fixed;inset:0;pointer-events:none;color:#F2E3C6;font:400 calc(22*var(--e))/1.36 Hanken,"Avenir Next","Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 0 1px #000,0 1px 3px #000d,0 0 7px #000a,0 0 14px #0007;transition:opacity .9s}#bord.aus{opacity:0}
+#bord svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;filter:drop-shadow(0 1px 2px #000a)}#saite{position:absolute}
+.bf{position:absolute;opacity:0;white-space:nowrap}.bf div:empty{display:none}
+.bogen,.leit{stroke:#D98A66;stroke-width:calc(1.8*var(--e));stroke-dasharray:1 1;opacity:var(--o,0)}.tick{stroke-dasharray:none}.punkt{fill:#D98A66;opacity:var(--o,0)}.nadel{stroke:#F2E3C6;stroke-width:calc(1.6*var(--e))}.nadelp{fill:#F2E3C6}
+#bheimat div:nth-child(2),#btempo div:first-child,#buhr div:first-child,#bziel div:first-child{font:500 calc(34*var(--e))/1.2 Besley,Superclarendon,Georgia,serif}#bheimat div:nth-child(n+3),#btempo div:nth-child(n+2),#buhr div:nth-child(n+2){opacity:.96}
+#bheimat{left:calc(80*var(--e));bottom:calc(56*var(--e))}#buhr{right:calc(80*var(--e));bottom:calc(56*var(--e));text-align:right}#btempo{left:25%;right:25%;bottom:calc(56*var(--e));text-align:center}
+#bab{left:var(--x0);bottom:calc(var(--su) + 34*var(--e))}#bziel{right:var(--x0);bottom:calc(var(--su) + 32*var(--e));text-align:right}#bhome{left:0;top:0;line-height:calc(26*var(--e))}
+#bort{position:absolute;width:calc(520*var(--e));opacity:0}.on{font:500 calc(50*var(--e))/1.2 Besley,Superclarendon,Georgia,serif;white-space:nowrap}.oa{font-size:calc(24*var(--e));line-height:1.3;margin:calc(22*var(--e)) 0 calc(14*var(--e))}
+.oz{display:grid;grid-template-columns:var(--sp,max-content) 1fr;gap:0 calc(20*var(--e));align-items:baseline;padding:calc(7*var(--e)) 0}#bort .oz b{justify-self:start;font:500 calc(27*var(--e))/1.2 Besley,Superclarendon,Georgia,serif;white-space:nowrap}.oh{font-size:calc(21*var(--e));white-space:pre-line;margin-top:calc(14*var(--e))}
+#bord.eng .bf{white-space:normal}.eng #bheimat{left:6vw;bottom:calc(30*var(--e));max-width:46vw}.eng #bheimat div:nth-child(3),.eng #buhr div:nth-child(3){display:none}.eng #buhr{right:6vw;bottom:calc(30*var(--e));max-width:44vw}.eng #btempo{left:4vw;right:4vw;bottom:calc(102*var(--e));font-size:calc(18.5*var(--e))}.eng #bheimat div:nth-child(2),.eng #btempo div:first-child,.eng #buhr div:first-child,.eng #bziel div:first-child{font-size:calc(23*var(--e))}.eng #bheimat,.eng #buhr,.eng #bziel,.eng #bab{font-size:calc(18.5*var(--e))}
+#bord.eng #bort{left:6vw;right:6vw;width:auto;bottom:calc(200*var(--e))}.eng .on{font-size:calc(34*var(--e));white-space:normal}.eng .oa{font-size:calc(19*var(--e));margin:calc(6*var(--e)) 0}.eng .oz{padding:calc(3*var(--e)) 0}.eng .oh{font-size:calc(17.5*var(--e));margin-top:calc(6*var(--e))}
+/* Weicher Schatten unten: im Schwarz unsichtbar, vor hellen Sternen bleiben die Zahlen lesbar. */
+#bord::before{content:'';position:absolute;left:0;right:0;bottom:0;height:30vh;background:linear-gradient(to top,#000000a8,#00000070 45%,#00000024 75%,#0000)}.rein #bord::before{display:none}
+
+#highl{background:#141F33b8;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}#highl h3{font:500 13px/1.3 Hanken,sans-serif;opacity:.62;margin:26px 0 6px}#highl .ort{display:block;position:relative;width:100%;text-align:left;padding:13px 0 14px 22px;border-top:1px solid #F2E3C61f}#highl .ort b{display:block;font:500 21px/1.25 Besley,Georgia,serif}#highl .ort span{display:block;margin-top:3px;opacity:.86}#highl .ort small{display:block;margin-top:5px;font-size:12.5px;opacity:.6}#highl .ort:before{content:"";position:absolute;left:2px;top:23px;width:7px;height:7px;border-radius:50%;border:1px solid #F2E3C680}#highl .ort.war:before{background:#D98A66;border-color:#D98A66}#highl .ort:hover b,#highl .ort.wahl b,#highl .ort:focus-visible b{color:#FFC22E}#highl .ort:focus{outline:none}
+
+/* Weg zurück und Bedienung mit dem Finger */
+#zur{position:fixed;top:24px;left:30px;font-size:13px;color:inherit;text-decoration:none;opacity:.75;text-shadow:0 0 1px #000,0 0 2px #000c,0 1px 3px #000b;transition:opacity .9s}#zur:hover{opacity:1}.ruhig #zur,.film #zur,.fallt #zur{opacity:0;pointer-events:none}.wahl #zur{opacity:.75;pointer-events:auto}
+#bmenu,#bweiter,#bname{display:none}.dank{font-size:12.5px;opacity:.65!important}
+@media(pointer:coarse){#bweiter,#bname{display:block}#marke button{padding:9px 18px;border-radius:20px;font-size:15px}#landen{padding:11px 22px;border-radius:22px}.eintrag button{padding:9px 16px}}
+@media(max-width:760px){#zur{top:14px;left:16px;padding:8px 0;font-size:14px}#oben{top:10px;left:auto;right:16px;flex-direction:column;align-items:flex-end;gap:0;font-size:15px}#oben button{display:none;padding:9px 0 9px 24px;opacity:.95}#oben #bmenu{display:block}#oben.auf button{display:block}#oben.auf{background:#07080be0;border:1px solid #F2E3C622;border-radius:6px;padding:2px 16px 8px 4px;right:6px;top:6px;z-index:3}#regler{height:42vh;width:84px;top:46%}#kurz{left:20px;font-size:14px}kbd{min-width:128px}.blatt{padding:22px 20px;max-height:84vh}#satz{width:88vw;max-width:none}}
+/* Am Handy hat jeder Text seinen Platz: Bedienung oben, Satz darunter, Ortsname über dem Knopf */
+@media(max-width:760px) and (orientation:portrait){#kurz{top:62px;transform:none;line-height:1.9}#satz{top:218px;bottom:auto;left:20px;transform:none;width:calc(100vw - 140px);text-align:left}#marke div{width:max-content;max-width:min(150px,40vw)}#marke span,#marke em{white-space:normal}#bord.eng #bort{bottom:calc(24vh + 62px)}}
+/* Kopfzeile von fadenshine.com: bleibt beim Fliegen stehen, tritt zurück wenn nichts bedient wird, weicht nur dem Film */
+.mitkopf #zur{display:none}.mitkopf #kopf{transition:opacity .9s;text-shadow:none}.mitkopf .ruhig #kopf{opacity:.45}.mitkopf .ruhig #kopf:is(:hover,:focus-within){opacity:1}.mitkopf .film #kopf{opacity:0;pointer-events:none}.mitkopf .wahl #kopf{opacity:1}
+.mitkopf #oben{top:calc(var(--kopf) + 14px)}.mitkopf .blatt{top:calc(50% + var(--kopf)/2);max-height:calc(100vh - var(--kopf) - 48px)}
+@media(max-width:760px){.mitkopf #oben{top:calc(var(--kopf) + 4px)}.mitkopf #oben.auf{top:calc(var(--kopf) + 2px)}}
+@media(max-width:760px) and (orientation:portrait){.mitkopf #kurz{top:calc(var(--kopf) + 52px)}.mitkopf #satz{top:calc(var(--kopf) + 208px)}}
+#landen:empty{visibility:hidden}

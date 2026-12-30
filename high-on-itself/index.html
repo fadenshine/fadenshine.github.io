@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>High on itself · Fadenshine</title><meta name="description" content="A small neural network learns one melody and then hears nothing but itself.">
+<link rel="stylesheet" href="/farben.css"><link rel="stylesheet" href="/experiment.css"><style>
+.rechts{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;justify-items:center}#ringe{width:100%;height:100%;max-height:calc(100svh - var(--kopfganz) - 190px);min-height:380px;display:block}
+.atem{transform-origin:350px 350px;animation:atem 9s ease-in-out infinite}@keyframes atem{50%{transform:scale(1.012)}}@media(prefers-reduced-motion:reduce){.atem{animation:none}}
+.verlauf{width:min(560px,100%);font-size:17px}.verlauf p{display:flex;justify-content:space-between;margin:0 0 4px;color:var(--leise)}.verlauf b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}#linie{display:block;width:100%;height:72px;border-bottom:1px solid var(--rand)}
+#haupt{font-size:20px;font-weight:500;padding:10px;background:var(--gold);border-color:var(--gold);color:var(--bg)}#haupt:hover{border-color:var(--text)}
+.key{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 24px;margin:8px 0 0;font-size:17px;color:var(--leise)}.key i{display:inline-block;width:22px;height:3px;border-radius:2px;margin-right:8px;vertical-align:5px}
+@media(max-width:820px){.links{display:contents}h1{order:1}.rechts{order:2;margin-top:4px}#ringe{height:auto;aspect-ratio:1;min-height:0;max-height:44svh}#haupt{order:3;margin-top:12px}.links .klein{order:4;margin-top:6px}#live{order:5;margin-top:14px;min-height:15em}.links .regler{order:6;margin-top:12px}#linie{height:48px}}
+</style></head><body><script src="/kopf.js"></script>
+<div class="brett"><div class="links"><h1>High on itself</h1>
+ <button id="haupt">Let it dream</button>
+ <div class="klein"><button id="mit" aria-pressed="false">Bring the melody back</button><button id="zehn">Ten rounds at once</button><button id="vorn">Start over</button><button id="sound" aria-pressed="true">Sound on</button></div>
+ <label class="regler">How loose its mind is<output id="lo"></output><input aria-label="How loose its mind is" id="locker" type="range" min="1" max="1.6" step=".05" value="1.2"></label>
+ <div id="live"><p id="jetzt" aria-live="polite"></p><p id="warum"></p><p id="fakt"></p></div></div>
+ <div class="rechts"><svg id="ringe" viewBox="0 0 700 700" role="img" aria-label="Rings around a gold melody. Each round the network plays adds a ring further out. Green rings were played alone, gold ones together with the real melody."></svg>
+ <div class="verlauf"><p><span>Melody still there</span><b id="rest">100 %</b></p><svg id="linie" viewBox="0 0 560 72" preserveAspectRatio="none" aria-hidden="true"></svg>
+ <p class="key"><span><i style="background:var(--gold)"></i>the melody, or with it</span><span><i style="background:var(--green)"></i>alone</span></p></div></div></div>
+<main><section><h2>A mind with nobody else in the room</h2>
+<p>This small network has learned one melody. It looks at the last six steps and guesses the next one, again and again, and that is how it plays. Then you leave it alone. It plays a round, and what it has just played becomes the only thing it learns from. Then the next round, and the next.</p>
+<p>Once around a ring is once through the melody. Further out from the line means a higher note, closer in a lower one. The inner gold ring is the original, every ring outside it is one round later.</p></section>
+<section><h2>Three ways to lose a melody</h2><div class="bars" id="b"></div>
+<p class="soft">How much of the melody is left after twenty rounds alone. Average of 24 separately trained networks for each setting. Loose ones first pick up notes that were never in the tune, then many of them settle on just a few.</p>
+<p>When the real melody comes back in, they recover. A network at 1.2 is mostly itself again after a few rounds. At 1.6 it had only half of the tune back after seven.</p></section>
+<section><h2>Why “high”?</h2>
+<p>One <a href="https://doi.org/10.1124/pr.118.017160">hypothesis about psychedelics</a> says that they loosen the brain’s expectations, so that whatever comes up from inside gets more weight. The slider does something faintly similar: at 1.0 the network plays exactly as sure as it is, above that unlikely notes get a real chance. It is a comparison, not a model of a brain.</p>
+<p>The feedback itself is a real problem for large networks. When they are trained again and again on what earlier ones produced, <a href="https://doi.org/10.1038/s41586-024-07566-y">the rare things disappear first and then the rest blurs</a>. <a href="https://arxiv.org/abs/2404.01413">Keeping the original material in the mix</a> can prevent it. You can try both here.</p>
+<p>Whether it feels anything? Nothing suggests that in a network of 48 cells.</p></section></main>
+<script>
+{
+/* The network: it remembers 6 steps, has 48 cells and learns right here */
+const TIEF=40, HOCH=76, V=HOCH-TIEF+3, GED=6, TAKT=16, HID=48, LEN=32, EIN=GED*V+TAKT;
+const tok=m=>m-TIEF+2, midi=t=>t+TIEF-2;
+function zufall(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(6.283185*r());
+class Netz{
+  constructor(seed=1){const r=zufall(seed);this.r=r;
+    this.A=Float64Array.from({length:EIN*HID},()=>gauss(r)*.15);this.a=new Float64Array(HID);
+    this.B=Float64Array.from({length:HID*V},()=>gauss(r)*.15);this.b=new Float64Array(V)}
+  kopie(){const n=Object.create(Netz.prototype);n.r=this.r;for(const k of'AaBb')n[k]=this[k].slice();return n}
+  ein(seq,i){const n=seq.length,x=[];for(let c=0;c<GED;c++)x.push(c*V+seq[((i-1-c)%n+n)%n]);x.push(GED*V+i%TAKT);return x}
+  vor(x,H,p,schub){for(let h=0;h<HID;h++){let s=this.a[h];for(const k of x)s+=this.A[k*HID+h];H[h]=Math.tanh(s)}
+    if(schub)H[schub.j]+=schub.s;
+    let mx=-1e9;for(let v=0;v<V;v++){let s=this.b[v];for(let h=0;h<HID;h++)s+=H[h]*this.B[h*V+v];p[v]=s;if(s>mx)mx=s}
+    let z=0;for(let v=0;v<V;v++)z+=p[v]=Math.exp(p[v]-mx);for(let v=0;v<V;v++)p[v]/=z}
+  lerne(seqs,schritte,lr=.01,wd=1e-3){
+    const X=[],Y=[];for(const s of seqs)for(let i=0;i<s.length;i++){X.push(this.ein(s,i));Y.push(s[i])}
+    const n=X.length,H=new Float64Array(HID),p=new Float64Array(V),W=[this.A,this.a,this.B,this.b],G=W.map(w=>new Float64Array(w.length)),M=W.map(w=>new Float64Array(w.length)),Q=W.map(w=>new Float64Array(w.length));
+    for(let t=1;t<=schritte;t++){G.forEach(g=>g.fill(0));
+      for(let i=0;i<n;i++){this.vor(X[i],H,p);p[Y[i]]-=1;
+        for(let v=0;v<V;v++)G[3][v]+=p[v]/n;
+        for(let h=0;h<HID;h++){let e=0;for(let v=0;v<V;v++){const q=p[v]/n;G[2][h*V+v]+=H[h]*q;e+=q*this.B[h*V+v]}
+          e*=1-H[h]*H[h];G[1][h]+=e;for(const k of X[i])G[0][k*HID+h]+=e}}
+      const c1=1-.9**t,c2=1-.999**t;
+      W.forEach((w,j)=>{const g=G[j],m=M[j],q=Q[j],d=j%2?0:wd;for(let i=0;i<w.length;i++){const a=g[i]+d*w[i];m[i]=.9*m[i]+.1*a;q[i]=.999*q[i]+.001*a*a;w[i]-=lr*(m[i]/c1)/(Math.sqrt(q[i]/c2)+1e-8)}})}}
+  ziehe(p,T){let z=0;const q=Array.from(p,v=>{const w=v**(1/T);z+=w;return w});let r=this.r()*z;for(let v=0;v<V;v++){r-=q[v];if(r<=0)return v}return V-1}
+  spiele(anfang,n,T,schub){const s=[...anfang],H=new Float64Array(HID),p=new Float64Array(V);
+    for(let i=0;i<n;i++){const x=[];for(let c=0;c<GED;c++)x.push(c*V+s[s.length-1-c]);x.push(GED*V+i%TAKT);this.vor(x,H,p,schub);s.push(this.ziehe(p,T))}
+    return s.slice(anfang.length)}
+  }
+const klingt=s=>{let c=0;return s.map(a=>a===1?c:(c=a))};
+const gleich=(a,b)=>{a=klingt(a);b=klingt(b);let m=0;for(let s=0;s<b.length;s+=8){let k=0;for(let i=0;i<b.length;i++)k+=a[(i+s)%a.length]===b[i];m=Math.max(m,k/b.length)}return m};
+const toene=s=>new Set(s.filter(x=>x>1)).size;
+const BEISPIEL=[57,1,60,62,64,1,1,62,60,1,57,55,57,1,1,0,52,1,57,59,60,1,64,67,69,1,67,64,62,1,1,0].map(x=>x>1?tok(x):x);
+class Rueckkopplung{
+  constructor(phrase,seed){this.phrase=phrase;this.netz=new Netz(seed);this.netz.lerne([phrase],250);this.wach=this.netz.kopie();this.letzte=phrase;this.runden=[]}
+  runde(locker,mit,still=0){let o;for(let k=0;k<=still;k++){o=this.netz.spiele(this.letzte.slice(-GED),LEN,mit?1:locker);this.letzte=o;
+      this.netz.lerne(mit?[o,this.phrase,this.phrase,this.phrase,this.phrase]:[o],mit?120:60)}
+    this.runden.push({seq:o,mit});return o}
+}
+
+const $=i=>document.getElementById(i),farbe=n=>`var(--${n})`,SCHRITT=.28,atem=()=>new Promise(r=>setTimeout(r,20));
+let rk,ringe=[],laeuft=false,mit=false,rechnet=false,lauf=0,an=true,ctx=null,aus,hall,quellen=[],punkt=null,fk=0;
+/* sound: starts only after you press a button */
+function ton(){if(!ctx){ctx=new(window.AudioContext||webkitAudioContext)();aus=ctx.createGain();aus.gain.value=an?.8:0;const k=ctx.createDynamicsCompressor();aus.connect(k).connect(ctx.destination);
+  const L=ctx.sampleRate*2.6|0,b=ctx.createBuffer(2,L,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let z=0;for(let i=0;i<L;i++){z+=.25*((Math.random()*2-1)-z);d[i]=z*(1-i/L)**2.6}}
+  hall=ctx.createConvolver();hall.buffer=b;const g=ctx.createGain();g.gain.value=.5;hall.connect(g).connect(aus)}if(ctx.state==='suspended')ctx.resume()}
+const hz=m=>440*2**((m-69)/12),SR=16000,saiten={};
+function saite(m){if(saiten[m])return saiten[m];const n=SR*2.4|0,p=SR/hz(m),k=Math.round(p+.5),o=new Float32Array(n),R=(k-.5)/p;let q=Array.from({length:k},()=>Math.random()*2-1);q=q.map((v,i)=>(v+q[(i+1)%k]+q[(i+2)%k])/3);let i=0,mx=0;
+  for(let t=0;t<n;t++){const a=q[i],b=q[(i+1)%k];o[t]=a;mx=Math.max(mx,Math.abs(a));q[i]=.997*.5*(a+b);i=(i+1)%k}const b=ctx.createBuffer(1,n,SR),z=b.getChannelData(0);for(let t=0;t<n;t++){const a=t*R,i=a|0,f=a-i;z[t]=((o[i]||0)*(1-f)+(o[i+1]||0)*f)/mx}return saiten[m]=b}
+function note(m,t,d,gezupft,v){const g=ctx.createGain(),h=ctx.createGain();g.connect(aus);h.gain.value=gezupft?.25:.7;g.connect(h).connect(hall);
+  if(gezupft){const s=ctx.createBufferSource();s.buffer=saite(m);s.connect(g);g.gain.setValueAtTime(.42*v,t);g.gain.setValueAtTime(.42*v,t+d);g.gain.linearRampToValueAtTime(0,t+d+.25);s.start(t);s.stop(t+d+.3);quellen.push(s)}
+  else{for(const [f,a] of [[1,.17],[1.0017,.12],[2.001,.045],[.5,.04]]){const o=ctx.createOscillator(),e=ctx.createGain();o.type=f===.5?'triangle':'sine';o.frequency.value=hz(m)*f;e.gain.value=a;o.connect(e).connect(g);o.start(t);o.stop(t+d+.5);quellen.push(o)}
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.07);g.gain.setValueAtTime(v,t+Math.max(.08,d-.05));g.gain.linearRampToValueAtTime(0,t+d+.45)}}
+function stumm(){for(const q of quellen)try{q.stop()}catch{}quellen=[];punkt=null}
+function spiele(s,gezupft,v){const t=ctx.currentTime+.08;for(let i=0;i<LEN;i++)if(s[i]>1){let l=1;while(i+l<LEN&&s[i+l]===1)l++;note(midi(s[i]),t+i*SCHRITT,l*SCHRITT,gezupft,v)}punkt=t}
+/* rings */
+function weich(w){const x=[];w.forEach(v=>{for(let i=0;i<10;i++)x.push(v)});const n=x.length,k=[];let s=0;for(let i=-15;i<=15;i++){const g=Math.exp(-.5*(i/5)**2);k.push(g);s+=g}return x.map((_,i)=>{let a=0;for(let j=0;j<31;j++)a+=k[j]*x[(i+j-15+n)%n];return a/s})}
+const form=s=>weich(klingt(s).map(v=>v>1?Math.max(-1.3,Math.min(1.3,(midi(v)-58)/11)):0)),QUELLE=form(BEISPIEL),NOTEN=toene(BEISPIEL);
+const pfad=(h,r,hub)=>'M'+h.map((w,i)=>{const t=6.2831853*i/h.length-1.5708,q=r+hub*w;return(350+q*Math.cos(t)).toFixed(1)+' '+(350+q*Math.sin(t)).toFixed(1)}).join('L')+'Z';
+const zug=(d,f,b,o)=>`<path d="${d}" fill="none" stroke="${f}" stroke-width="${b}" opacity="${o}" stroke-linejoin="round"/>`;
+function zeichne(){const z=ringe.slice(-20),n=Math.max(z.length,7),r0=58,dr=(312-r0)/n;$('ringe').innerHTML='<g class="atem">'+zug(pfad(QUELLE,r0,Math.min(24,dr)),farbe('gold'),3,1)+z.map((k,i)=>{const neu=i===z.length-1;return zug(pfad(k.h,r0+dr*(i+1),Math.min(26,dr*1.05)),farbe(k.mit?'gold':'green'),neu?2.8:1.5,neu?1:.62)}).join('')+'<circle id="pkt" r="6" fill="var(--text)" opacity="0"/></g>';
+  const l=[{g:1,mit:true},...ringe].slice(-41),X=i=>l.length<2?0:i/Math.max(20,l.length-1)*554+3,Y=g=>68-g*62;$('linie').innerHTML=l.slice(1).map((k,i)=>`<path d="M${X(i)} ${Y(l[i].g)}L${X(i+1)} ${Y(k.g)}" stroke="${farbe(k.mit?'gold':'green')}" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('');$('rest').textContent=Math.round((ringe.at(-1)?.g??1)*100)+' %'}
+(function lauft(){const p=$('pkt');if(p){const a=punkt===null?-1:(ctx.currentTime-punkt)/(LEN*SCHRITT);if(a>=0&&a<=1){const t=6.2831853*a-1.5708;p.setAttribute('cx',350+334*Math.cos(t));p.setAttribute('cy',350+334*Math.sin(t));p.setAttribute('opacity',.95)}else p.setAttribute('opacity',0)}requestAnimationFrame(lauft)})();
+/* Live: what happens, why it matters, one fact */
+const FAKT=['Is it a real neural network? Yes, a small one: 48 cells that look at the last six steps and guess the next. It learned the melody in your browser a moment ago.','At 1.0 it plays exactly as sure as it is. Above that, unlikely notes get a real chance.','Large networks do the same thing: trained on their own output, they lose the rare things first.','Every ring is new. Start over, and it will get lost in a different way.','Does it feel high? Nothing suggests that. It is a comparison, not a brain.'];
+function live(){const k=ringe.at(-1),v=ringe.at(-2),n=ringe.length,p=k&&Math.round(k.g*100),L=+$('locker').value;let j,w;
+  if(!k){j='It has just learned the gold melody in the middle. Once around the ring is once through the tune.';w='Let it dream, and from then on it hears nothing but itself.'}
+  else if(k.mit){j=`Round ${n}, together. ${p} % of the melody is there.`;w=!v||!v.mit?'It hears the real melody again, four times for every time it hears itself.':k.g>=.85?'It has found its way back. Leave it alone again and see how long that lasts.':'It is finding its way back. The looser it was, the longer that takes.'}
+  else{j=`Round ${n}, alone. It played for itself, then learned from what it had played. ${p} % of the melody is left.`;
+    w=n===1?'From now on there is no outside. Whatever it gets wrong, it learns as if it were right.':k.g<.4&&k.t<NOTEN?`Only ${k.t} different notes are left, the melody had ${NOTEN}. It repeats what it already likes, and likes it more each time.`:k.t>NOTEN+1?`${k.t} different notes now, the melody had ${NOTEN}. Its slips have become its teachers.`:L<=1.1?'It holds on tight, so every copy stays close to the last. Small slips still add up, because nobody corrects them.':'Nobody corrects it. Each slip becomes part of the tune it learns next.'}
+  for(const [id,t] of [['jetzt',j],['warum',w],['fakt',FAKT[fk%FAKT.length]]])if($(id).textContent!==t)$(id).textContent=t}
+function knoepfe(){const L=+$('locker').value;$('lo').textContent=L.toFixed(2)+(L<1.12?', holds tight':L<1.35?', loose':', nearly unhinged');$('haupt').textContent=laeuft?'Pause':ringe.length?'Keep dreaming':'Let it dream';$('mit').setAttribute('aria-pressed',mit);$('mit').textContent=mit?'Leave it alone again':'Bring the melody back';$('zehn').disabled=rechnet;$('sound').textContent=an?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',an)}
+const runde=()=>{const o=rk.runde(+$('locker').value,mit);ringe.push({h:form(o),g:gleich(o,BEISPIEL),t:toene(o),mit});if(ringe.length%3===1)fk++;zeichne();live();knoepfe();return o};
+const warte=(s,l)=>new Promise(r=>{const e=ctx.currentTime+s,f=()=>l!==lauf||ctx.currentTime>=e?r():setTimeout(f,50);f()});
+function halt(){lauf++;laeuft=false;rechnet=false;stumm();knoepfe()}
+$('haupt').onclick=async()=>{ton();if(laeuft){halt();return}halt();laeuft=true;knoepfe();const l=lauf;while(l===lauf){await atem();if(l!==lauf)return;const o=runde();spiele(o,false,mit?.7:1);if(mit)spiele(BEISPIEL,true,.8);await warte(LEN*SCHRITT,l)}};
+$('zehn').onclick=async()=>{halt();rechnet=true;knoepfe();const l=lauf;for(let i=0;i<10&&l===lauf;i++){runde();await new Promise(r=>setTimeout(r,160))}if(l===lauf){rechnet=false;knoepfe()}};
+$('mit').onclick=()=>{mit=!mit;knoepfe();$('warum').textContent=mit?'In the next round it hears the real melody again.':'From the next round on it is alone with itself again.'};
+$('sound').onclick=()=>{an=!an;if(ctx)aus.gain.setTargetAtTime(an?.8:0,ctx.currentTime,.05);knoepfe()};
+$('vorn').onclick=()=>{halt();mit=false;ringe=[];rk=new Rueckkopplung(BEISPIEL,1+Math.random()*1e6|0);zeichne();live();knoepfe()};$('locker').oninput=()=>{knoepfe();if($('fakt').textContent!==FAKT[1])$('fakt').textContent=FAKT[1]};
+document.addEventListener('visibilitychange',()=>{if(ctx)document.hidden?ctx.suspend():laeuft&&ctx.resume()});
+$('b').innerHTML=[['Holding tight, 1.0',67],['Loose, 1.2',32],['Nearly unhinged, 1.6',5]].map(([n,v])=>`<span>${n}</span><i class="g" style="width:${v}%"></i><span>${v} %</span>`).join('');
+$('vorn').onclick();
+}
+</script></body></html>
