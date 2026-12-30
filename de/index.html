@@ -76,7 +76,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 /* Karten */
 .card{text-decoration:none;display:block}.pic{display:block;overflow:hidden;background:var(--night);position:relative;border-radius:6px}
-.card img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}.card:hover img{transform:scale(1.05)}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}@media(hover:hover){.card:hover img{transform:scale(1.02)}}
 .tx{display:block;margin-top:12px;line-height:1.3}.tx b{font-weight:500;display:block;text-wrap:pretty}.card:hover b{color:var(--accent)}small{display:block;color:var(--soft);font-size:16px;margin-top:3px}
 .w .pic{aspect-ratio:16/9}.t .pic{aspect-ratio:9/16}.o .pic{aspect-ratio:1;border-radius:50%}.o .tx{text-align:center}
 [data-yt] .pic::after{content:"";position:absolute;left:14px;bottom:14px;width:42px;height:42px;border-radius:50%;background:var(--light) linear-gradient(var(--night),var(--night)) no-repeat 0 0/0 0;clip-path:circle(50%);opacity:0;transition:opacity .25s}
@@ -87,7 +87,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .gross{margin-top:28px}.gross .card{display:grid;grid-template-columns:2fr 1fr;gap:clamp(20px,3vw,44px);align-items:end}.gross b{font-size:clamp(24px,2.6vw,34px);font-weight:400;line-height:1.15}
 .orbs{display:grid;grid-template-columns:repeat(5,1fr);gap:40px clamp(18px,2.6vw,40px);margin-top:32px}
 /* Play: das große Bild */
-.flug{display:block;position:relative;margin:clamp(28px,4vw,48px) calc(var(--g)*-1) 0;background:#000;color:var(--light);text-decoration:none;overflow:hidden}#p-home .flug{margin:0}.flug img{width:100%;height:min(calc(100vh - 320px),56.25vw);min-height:400px;object-fit:cover;transition:transform 2.4s cubic-bezier(.2,.7,.2,1)}.flug:hover img{transform:scale(1.03)}
+.flug{display:block;position:relative;margin:clamp(28px,4vw,48px) calc(var(--g)*-1) 0;background:#000;color:var(--light);text-decoration:none;overflow:hidden}#p-home .flug{margin:0}.flug img{width:100%;height:min(calc(100vh - 320px),56.25vw);min-height:400px;object-fit:cover;transition:transform 2.4s cubic-bezier(.2,.7,.2,1)}@media(hover:hover){.flug:hover img{transform:scale(1.02)}}
 .flug span{position:absolute;left:var(--g);right:var(--g);bottom:clamp(24px,4vw,48px);text-shadow:0 1px 12px #000}.flug b{display:block;font-weight:400;font-size:clamp(32px,4.6vw,62px);line-height:1.05;letter-spacing:-.015em}.flug small{color:var(--light);font-size:19px;margin-top:8px}
 .zwei{display:grid;grid-template-columns:1.2fr 1fr;gap:18px clamp(28px,5vw,80px);align-items:start;margin-top:36px}.zwei p{margin-top:12px;max-width:34em}.zwei .links{margin-top:6px}.zwei.klein{grid-template-columns:minmax(0,26em) 1fr;margin-top:24px}.klein p{margin-top:0;font-size:clamp(20px,1.7vw,24px);line-height:1.4}.klein .links{margin-top:24px}.klein .r3{grid-template-columns:repeat(2,minmax(0,250px));margin-top:0}.ab{margin-top:52px}.ab+.tueren{margin-top:24px}
 /* Visuals: vier Türen */
@@ -133,13 +133,16 @@ footer{position:relative;z-index:2;padding:44px var(--g) 48px;background:var(--n
 /* Spieler und Großansicht */
 dialog{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:var(--night);color:var(--light)}dialog::backdrop{background:var(--night)}
 dialog[open]{display:grid;grid-template-rows:1fr auto}#bild{position:relative;display:grid;place-items:center;padding:16px 16px 0;min-height:0;container-type:size}#bild img{max-width:100cqw;max-height:100cqh;object-fit:contain}
-#spieler{position:fixed;z-index:30;left:0;top:0;width:var(--b,480px);background:var(--night);color:var(--light);border-radius:12px;box-shadow:0 20px 60px -12px rgba(0,0,0,.6);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
-.griff{display:flex;align-items:center;min-height:46px;padding-inline-start:16px;cursor:grab;touch-action:none;border-radius:12px 12px 0 0}.griff:active{cursor:grabbing}.griff p{flex:1;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.griff button,.griff a{flex:none;width:44px;height:46px;display:grid;place-items:center;border:0;background:none;color:inherit;cursor:pointer;padding:0}.griff svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.griff :is(button,a):hover{color:var(--foot-accent)}#spieler :focus-visible{outline-color:var(--foot-accent);outline-offset:-3px}
-#film{height:var(--h,270px);background:#000}#film>*{display:block;border:0;width:100%;height:100%}.lied #film{background:none}
-.fuss{height:24px;position:relative}.fuss button{position:absolute;right:0;bottom:0;width:44px;height:24px;padding:0;border:0;background:none;color:inherit;cursor:nwse-resize;touch-action:none}.fuss button::after{content:"";position:absolute;right:8px;bottom:7px;width:10px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;border-radius:0 0 3px;opacity:.8}
-.zieht iframe,.zieht video{pointer-events:none}.zieht,.zieht *{cursor:grabbing!important}
-@media(max-width:760px){#spieler{left:0!important;right:0;top:auto!important;bottom:0;width:auto;border-radius:12px 12px 0 0;padding-bottom:env(safe-area-inset-bottom)}.griff{cursor:default}.fuss{display:none}#film{width:min(100%,calc(var(--h)*var(--q)));margin:auto;align-self:center}.lied #film{width:100%}body.spielt{padding-bottom:calc(var(--h) + 46px)}}
+#spieler{position:fixed;z-index:30;left:0;top:0;width:var(--b,480px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* Nur das Bild. Größe, Griff und Schließen schweben darüber auf der Seite, damit die Bedienung von YouTube frei bleibt */
+#film{height:var(--h,270px);background:#000;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px -12px rgba(0,0,0,.6)}#film>*{display:block;border:0;width:100%;height:100%}.lied #film{background:none;box-shadow:none}
+.oben{position:absolute;left:0;right:0;bottom:100%;height:44px;pointer-events:none}
+.oben>*{position:absolute;bottom:0;height:44px;width:44px;padding:0;border:0;background:none;color:var(--light);pointer-events:auto;display:grid;place-items:center;cursor:pointer}
+#ecke{left:-4px;cursor:nwse-resize;touch-action:none}#szu{right:-4px}#griff{left:50%;width:104px;margin-left:-52px;cursor:grab;touch-action:none}#griff:active{cursor:grabbing}
+.oben i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(19,15,20,.9);box-shadow:0 0 0 1px rgba(250,243,230,.28);transition:transform .2s}#griff i{width:64px;height:20px;border-radius:10px}#griff i::after{content:"";width:36px;height:4px;border-radius:2px;background:currentColor}
+.oben svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}@media(hover:hover){.oben>:hover i{transform:scale(1.12)}#griff,#ecke{transition:opacity .25s}#spieler:not(:hover):not(:focus-within) :is(#griff,#ecke){opacity:0}}.oben>:focus-visible{outline:0}.oben>:focus-visible i{outline:3px solid var(--foot-accent);outline-offset:2px}
+body:has(#kopf .m.auf) #spieler{z-index:15}.zieht iframe,.zieht video{pointer-events:none}.zieht,.zieht *{cursor:grabbing!important}
+@media(max-width:760px){body.spielt{padding-bottom:calc(var(--spieler,0px) + 68px)}}
 .leiste{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:14px max(16px,2vw) max(14px,env(safe-area-inset-bottom))}.leiste p{flex:1 1 240px;font-size:19px;line-height:1.25}.leiste .btn{background:none;color:var(--light);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--light) 50%,transparent);padding:0 18px}.leiste .btn:hover{background:var(--light);color:var(--night)}
 @media(max-width:900px){.r4,.r3,.wand{grid-template-columns:1fr 1fr;columns:2}.r6{grid-template-columns:repeat(3,1fr)}.orbs{grid-template-columns:repeat(3,1fr)}.tueren{grid-template-columns:1fr 1fr}.three,.exp,.about,.ware,.bank,.pult,.gross .card,.zwei{grid-template-columns:1fr}.gross .card{gap:12px}footer{grid-template-columns:1fr 1fr}.kaefer,.kunst{columns:auto}.kunst{grid-template-columns:1fr 1.03fr .8fr}
  .kopf{grid-template-columns:1fr}.disc{width:min(74vw,380px);justify-self:end;margin-inline-end:-2vw}.exp img{max-width:440px;margin:auto}}
@@ -246,10 +249,10 @@ dialog[open]{display:grid;grid-template-rows:1fr auto}#bild{position:relative;di
 <div><b>Folgen</b><a href="https://www.instagram.com/faden.shine/">Instagram</a><a href="https://www.tiktok.com/@faden.shine">TikTok</a><a href="https://github.com/fadenshine">GitHub</a></div>
 <div><b>Fadenshine</b><a href="#about">Über mich</a><a href="#legal">Impressum &amp; Datenschutz</a></div></footer>
 <dialog id="gross" aria-labelledby="gt"><div id="bild"></div><div class="leiste"><p id="gt"></p><button class="btn" type="button" id="vor">Zurück</button><button class="btn" type="button" id="nach">Weiter</button><button class="btn" type="button" id="zu">Schließen</button></div></dialog>
-<aside id="spieler" aria-label="Player" hidden><div class="griff" id="griff" tabindex="0" role="group" aria-label="Player. Pfeiltasten verschieben ihn, Plus und Minus ändern die Größe, Escape schließt ihn"><p id="st"></p><button type="button" id="svor" aria-label="Zurück" title="Zurück"><svg viewBox="0 0 20 20"><path d="M13 4L6 10l7 6"/></svg></button><button type="button" id="snach" aria-label="Weiter" title="Weiter"><svg viewBox="0 0 20 20"><path d="M7 4l7 6-7 6"/></svg></button><a id="dort" target="_blank" rel="noopener"><svg viewBox="0 0 20 20"><path d="M8 5H4v11h11v-4M11 3h6v6M17 3l-8 8"/></svg></a><button type="button" id="voll" aria-label="Vollbild" title="Vollbild"><svg viewBox="0 0 20 20"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5"/></svg></button><button type="button" id="szu" aria-label="Player schließen" title="Schließen"><svg viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div><div id="film"></div><div class="fuss"><button type="button" id="ecke" aria-label="Größe des Players ändern" title="Ziehen ändert die Größe"></button></div></aside>
+<aside id="spieler" aria-label="Player" hidden><div class="oben"><div id="griff" tabindex="0" role="group" aria-label="Player. Pfeiltasten verschieben ihn, Plus und Minus ändern die Größe, Escape schließt ihn"><i></i></div><button type="button" id="ecke" aria-label="Größe des Players ändern" title="Ziehen ändert die Größe"><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9V3h6M17 11v6h-6M3.5 3.5l13 13"/></svg></i></button><button type="button" id="szu" aria-label="Player schließen" title="Schließen"><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></i></button></div><div id="film"></div></aside>
 <script>
 /*KOPFJS*/
-window.TX={"Hold still": "Anhalten", "Let it turn": "Drehen lassen", "Open on YouTube": "Auf YouTube öffnen", "Open in Apple Music": "In Apple Music öffnen"};window.tx=s=>TX[s]||s;
+window.TX={"Hold still": "Anhalten", "Let it turn": "Drehen lassen"};window.tx=s=>TX[s]||s;
 window.kopf=(()=>{
 const K=document.getElementById('kopf'),W=document.documentElement,ms=[...K.querySelectorAll('.m')];let jetzt='',alt='',zu=0,hin=0,finger=false;
 // Longer languages: the tabs get a little smaller before they take a second row
@@ -504,8 +507,8 @@ for(const b of $$('#filter button'))b.onclick=()=>{const f=b.dataset.f;for(const
 // Pictures open large, everything that plays opens in a small player that stays while you browse.
 // Nothing from YouTube or Apple is loaded before a click, and closing the player removes it again.
 {
-const art='[data-yt],[data-am],[data-mp4],[data-img]',reihe=a=>a.closest('.log')?[a]:$$(art,a.closest('.r3,.r4,.r6,.orbs,.wand,.ich,.songs,.gross,.three,.film')).filter(x=>'img' in x.dataset==='img' in a.dataset);
-document.addEventListener('click',e=>{const a=e.target.closest(art);if(!a||e.metaKey||e.ctrlKey||e.shiftKey||!d.showModal)return;e.preventDefault();const l=reihe(a);('img' in a.dataset?gross:spiel)(l,l.indexOf(a))});
+const art='[data-yt],[data-am],[data-mp4],[data-img]',reihe=a=>a.closest('.log')?[a]:$$('[data-img]',a.closest('.wand,.ich'));
+document.addEventListener('click',e=>{const a=e.target.closest(art);if(!a||e.metaKey||e.ctrlKey||e.shiftKey||!d.showModal)return;e.preventDefault();if('img' in a.dataset){const l=reihe(a);gross(l,l.indexOf(a))}else spiel(a)});
 // pictures
 const d=$('#gross'),b=$('#bild');let bilder=[],bi=0;
 function zeig(n){bi=(n+bilder.length)%bilder.length;const a=bilder[bi],m=new Image;m.src=a.href;m.alt=$('#gt').textContent=a.dataset.img;b.replaceChildren(m);$('#vor').hidden=$('#nach').hidden=bilder.length<2}
@@ -513,34 +516,37 @@ function gross(l,n){bilder=l;d.showModal();zeig(n)}
 $('#vor').onclick=()=>zeig(bi-1);$('#nach').onclick=()=>zeig(bi+1);$('#zu').onclick=()=>d.close();
 d.addEventListener('keydown',e=>{if(bilder.length>1&&e.key==='ArrowRight')zeig(bi+1);if(bilder.length>1&&e.key==='ArrowLeft')zeig(bi-1)});
 d.addEventListener('click',e=>{if(e.target===b)d.close()});d.addEventListener('close',()=>b.replaceChildren());addEventListener('popstate',()=>d.open&&d.close());
-// player
-const p=$('#spieler'),film=$('#film'),dort=$('#dort'),klein=matchMedia('(max-width:760px)');let liste=[],i=0,q=16/9,lied=false,woher=null,x=null,y=null,breit={};
+// player: only the picture, in the exact shape of the film. x and y are its top left corner
+const p=$('#spieler'),film=$('#film'),OBEN=48,schmal=matchMedia('(max-width:760px)');let q=16/9,lied=false,woher=null,x=0,y=0,vw=0,vh=0,rand=8,halt=null,breit={};
 const form=()=>lied?'lied':q<1?'hoch':'quer';
-function passt(){if(p.hidden)return;const vw=document.documentElement.clientWidth,vh=innerHeight,oben=klein.matches?0:$('#kopf').offsetHeight;
-  if(klein.matches){const h=lied?175:Math.max(200,Math.min(vw/q,vh*(q<1?.52:.45)));p.style.setProperty('--h',h+'px');p.style.setProperty('--q',q);return}
-  const min=lied?320:q<1?240:360,max=lied?660:Math.max(min,Math.min(vw-24,(vh-oben-94)*q)),f=form(),w=Math.max(min,Math.min(max,breit[f]||(lied?460:q<1?290:Math.min(560,vw*.4)))),h=lied?175:w/q;
-  p.style.setProperty('--b',w+'px');p.style.setProperty('--h',h+'px');
-  if(x===null){x=vw-w-24;y=vh-h-70-24}x=Math.max(8,Math.min(vw-w-8,x));y=Math.max(8,Math.min(vh-h-70-8,y));p.style.left=x+'px';p.style.top=y+'px'}
-function lade(n){i=(n+liste.length)%liste.length;const a=liste[i],s=a.dataset,vr=p.getBoundingClientRect(),da=x!==null&&!p.hidden;let f;
-  const titel=s.title||($('b',a)||a).textContent;lied=!!s.am;q='tall' in s?9/16:16/9;
-  if(s.mp4){f=document.createElement('video');f.src=s.mp4;f.controls=f.autoplay=f.loop=f.muted=f.playsInline=true;dort.hidden=true}
+// halt: distance to the nearest edges, [right?, gap, bottom?, gap]. It survives closing, turning the phone and films of another shape
+function setz(a,b,merk){const w=p.offsetWidth,h=film.offsetHeight;x=Math.max(rand,Math.min(vw-w-rand,a));y=Math.max(OBEN,Math.min(vh-h-rand,b));p.style.left=x+'px';p.style.top=y+'px';
+  if(merk){const r=vw-x-w,u=vh-y-h;halt=[r<=x+6,r<=x+6?r:x,u<=y,u<=y?u:y]}}
+// ruhig: full steps of 16:9 or 9:16, so that no black hairline appears beside the picture. fest: lower right corner that stays where it is while resizing
+function passt(ruhig=true,fest=null){if(p.hidden)return;vw=document.documentElement.clientWidth;vh=innerHeight;const eng=schmal.matches;rand=eng?3:8;
+  const min=lied?280:q<1?207:eng?256:360,max=Math.max(120,Math.min(vw-2*rand,lied?660:(vh-OBEN-rand)*q)),
+    erst=lied?460:q<1?(eng?vh*.48*q:290):eng?Math.min(vw,vh*.5*q):Math.min(560,vw*.4);let w=Math.max(Math.min(min,max),Math.min(max,breit[form()]||erst)),h=175;
+  if(!lied){const s=q>1?16:9;if(ruhig&&Math.abs(q-(q>1?16/9:9/16))<.001)w=Math.floor((w+.01)/s)*s;h=w/q}
+  p.style.setProperty('--b',w+'px');p.style.setProperty('--h',h+'px');document.documentElement.style.setProperty('--spieler',h+'px');
+  if(fest){setz(fest[0]-w,fest[1]-h,true);return}
+  if(!halt)halt=eng?[true,8,true,8]:[true,24,true,24];setz(halt[0]?vw-w-halt[1]:halt[1],halt[2]?vh-h-halt[3]:halt[3])}
+const eck=()=>[x+p.offsetWidth,y+film.offsetHeight],mehr=n=>{const f=eck();breit[form()]=p.offsetWidth+n;passt(true,f)};
+function spiel(a){const s=a.dataset;let f;woher=a;lied=!!s.am;q='tall' in s?9/16:16/9;
+  if(s.mp4){f=document.createElement('video');f.src=s.mp4;f.controls=f.autoplay=f.loop=f.muted=f.playsInline=true;f.onloadedmetadata=()=>{if(f.isConnected&&f.videoWidth){q=f.videoWidth/f.videoHeight;passt()}}}
   else{f=document.createElement('iframe');f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
-    f.src=s.yt?'https://www.youtube-nocookie.com/embed/'+s.yt+'?autoplay=1&playsinline=1&rel=0':'https://embed.music.apple.com/de/album/'+s.am;
-    dort.href=a.href;dort.title=tx(s.yt?'Open on YouTube':'Open in Apple Music');dort.setAttribute('aria-label',dort.title);dort.hidden=false}
-  f.title=$('#st').textContent=titel;film.replaceChildren(f);p.classList.toggle('lied',lied);p.hidden=false;document.body.classList.add('spielt');
-  $('#svor').hidden=$('#snach').hidden=liste.length<2;$('#voll').hidden=lied||!document.fullscreenEnabled;passt();
-  if(da&&!klein.matches){const nr=p.getBoundingClientRect();x+=vr.right-nr.right;y+=vr.bottom-nr.bottom;passt()}}
-function spiel(l,n){woher=l[n];liste=l;lade(n);$('#griff').focus({preventScroll:true})}
+    f.src=s.yt?'https://www.youtube-nocookie.com/embed/'+s.yt+'?autoplay=1&playsinline=1&rel=0':'https://embed.music.apple.com/de/album/'+s.am}
+  f.title=s.title||($('b',a)||a).textContent;film.replaceChildren(f);p.classList.toggle('lied',lied);p.hidden=false;document.body.classList.add('spielt');passt();$('#griff').focus({preventScroll:true})}
 function zu(){film.replaceChildren();p.hidden=true;document.body.classList.remove('spielt');if(woher&&woher.offsetParent)woher.focus({preventScroll:true})}
-$('#svor').onclick=()=>lade(i-1);$('#snach').onclick=()=>lade(i+1);$('#szu').onclick=zu;$('#voll').onclick=()=>film.firstChild.requestFullscreen().catch(()=>{});
+$('#szu').onclick=zu;
 // While dragging, the video must not swallow the pointer
-function zieh(el,tun){el.addEventListener('pointerdown',e=>{if(e.button||klein.matches||(el.id==='griff'&&e.target.closest('button,a')))return;e.preventDefault();el.focus({preventScroll:true});el.setPointerCapture(e.pointerId);const s={X:e.clientX,Y:e.clientY,x,y,w:p.offsetWidth};
-    document.documentElement.classList.add('zieht');const m=e=>{tun(s,e.clientX-s.X,e.clientY-s.Y);passt()},ende=()=>{document.documentElement.classList.remove('zieht');el.removeEventListener('pointermove',m);el.removeEventListener('pointerup',ende);el.removeEventListener('pointercancel',ende)};
-    el.addEventListener('pointermove',m);el.addEventListener('pointerup',ende);el.addEventListener('pointercancel',ende)})}
-zieh($('#griff'),(s,a,b)=>{x=s.x+a;y=s.y+b});zieh($('#ecke'),(s,a,b)=>{breit[form()]=s.w+(lied||Math.abs(a)>Math.abs(b*q)?a:b*q);x=s.x;y=s.y});
-p.addEventListener('keydown',e=>{const g=e.target.id==='griff',k=e.target.id==='ecke',w={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(e.key==='Escape'){e.preventDefault();zu();return}if(klein.matches)return;
-  if(g&&w){x+=w[0]*32;y+=w[1]*32}else if(k&&w)breit[form()]=p.offsetWidth+(w[0]+w[1])*40;else if(g&&(e.key==='+'||e.key==='-'))breit[form()]=p.offsetWidth+(e.key==='+'?40:-40);else return;e.preventDefault();passt()});
-addEventListener('resize',passt);
+function zieh(el,tun){el.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary)return;e.preventDefault();el.focus({preventScroll:true});el.setPointerCapture(e.pointerId);const s={X:e.clientX,Y:e.clientY,x,y,w:p.offsetWidth,f:eck()},enden=['pointerup','pointercancel','lostpointercapture'];
+    document.documentElement.classList.add('zieht');const m=e=>tun(s,e.clientX-s.X,e.clientY-s.Y),ende=()=>{document.documentElement.classList.remove('zieht');el.removeEventListener('pointermove',m);for(const t of enden)el.removeEventListener(t,ende);if(el.id==='ecke')passt(true,s.f)};
+    el.addEventListener('pointermove',m);for(const t of enden)el.addEventListener(t,ende)})}
+zieh($('#griff'),(s,a,b)=>setz(s.x+a,s.y+b,true));
+zieh($('#ecke'),(s,a,b)=>{breit[form()]=Math.max(200,Math.min(vw,s.w-(lied||Math.abs(a)>Math.abs(b*q)?a:b*q)));passt(false,s.f)});
+p.addEventListener('keydown',e=>{const g=e.target.id==='griff',k=e.target.id==='ecke',w={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(e.key==='Escape'){e.preventDefault();zu();return}if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(g&&w)setz(x+w[0]*32,y+w[1]*32,true);else if(k&&w)mehr(-(w[0]+w[1])*32);else if(g&&'+-='.includes(e.key))mehr(e.key==='-'?-32:32);else return;e.preventDefault()});
+addEventListener('resize',()=>passt());
 }
 // Kopfwelten: planets on tilted ellipses, behind the head and in front of it
 {
