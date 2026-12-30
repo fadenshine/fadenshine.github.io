@@ -306,9 +306,11 @@ function lochBild() { if (Z.modus === 'fall') return Z.fall.ruhe ? null : { r: Z
 function frei() { if (Z.modus === 'start') aufbruchEnde(); if (Z.modus === 'auto' || Z.modus === 'umlauf') { Z.modus = 'frei'; Z.durch = null; if (Z.v <= 0) Z.wunsch = Z.w; Z.e = Z.w > 0 ? Z.e : Q.dreh(Z.q, [0, 0, -1]); } }
 function filmEnde() { if (!Z.film) return; Z.film = null; document.body.classList.remove('film'); A.satz(''); Z.versuch = Z.v > 0; if (Z.modus === 'umlauf') Z.modus = 'frei'; if (Z.modus === 'start') aufbruchEnde(); A.kurz(9); }
 /* Pfeiltasten: der eingestellte Blick bleibt stehen, bis wieder gelenkt wird oder eine neue Reise beginnt */
-function blickHalt(i, lenkt) { if (i.schauT) Z.blickHalt = 1; else if (Z.blickHalt && lenkt) blickLos(); }
-function blickLos() { Z.blickHalt = 0; Z.blickX = Math.atan2(Math.sin(Z.blickX), Math.cos(Z.blickX)); }
-/* Rückwärts: erst steht das Schiff, wer S weiter hält, fährt zurück. W bremst dann und fährt danach wieder vor */
+function blickHalt(i, lenkt) { if (i.schauT || i.rollt) { Z.blickHalt = 1; Z.heimR = 0; } else if (Z.blickHalt && lenkt) blickLos(); }
+/* zurück nach vorn: erst sacht, dann mit vollem Schwung */
+function heimRoll(dt) { Z.heimR = (Z.heimR || 0) + (1 - (Z.heimR || 0)) * (1 - Math.exp(-dt * 2.5)); return Math.exp(-dt * 1.4 * Z.heimR); }
+function blickLos() { Z.blickHalt = 0; Z.heimR = 0; Z.blickX = Math.atan2(Math.sin(Z.blickX), Math.cos(Z.blickX)); }
+/* Rückwärts: erst steht das Schiff, wer Pfeil runter weiter hält, fährt zurück. Pfeil hoch bremst dann und fährt danach wieder vor */
 function rueckGas(gas, i, dt) {
   if (Z.modus !== 'frei' || Z.v > 0) { Z.rueck = 0; Z.stehS = 0; return gas; } var steht = Z.wunsch <= 0 && Z.w <= 0;
   if (!Z.rueck) { if (i.gas < 0 && steht) { Z.stehS = (Z.stehS || 0) + dt; if (Z.stehS > .35) { Z.rueck = 1; Z.stehS = 0; Z.e = V.mal(Q.dreh(Z.q, [0, 0, -1]), -1); } } else Z.stehS = 0; }
@@ -317,9 +319,9 @@ function rueckGas(gas, i, dt) {
 }
 function steuern(dt) {
   Z.lenk = { x: 0, y: 0, r: 0, zieht: false };
-  var i = E.lies(), k = i.kante, blatt = A.offen(), etwas = Object.keys(k).length || i.klick || i.schauT || Math.abs(i.lx) + Math.abs(i.ly) + Math.abs(i.mx) + Math.abs(i.my) + Math.abs(i.gas) + Math.abs(i.rad) > .001;
+  var i = E.lies(dt), k = i.kante, blatt = A.offen(), etwas = Object.keys(k).length || i.klick || i.schauT || Math.abs(i.lx) + Math.abs(i.ly) + Math.abs(i.mx) + Math.abs(i.my) + Math.abs(i.gas) + Math.abs(i.rad) > .001;
   if (etwas) { T.start(); P.taste = true; }
-  if (blatt) { if (k.rechts || k.minus || (blatt === 'log' && k.links)) A.zu(); if (blatt === 'name') { if (k.kr) A.nameWeiter(1); if (k.kl) A.nameWeiter(-1); if (k.unten) A.nameJa(); } if (blatt === 'highl') { if (k.selten || k.links) A.zu(); if (k.hoch) A.highl(A.hlListe, A.hlWahl - 1, A.hlHin); if (k.runter || k.kr) A.highl(A.hlListe, A.hlWahl + 1, A.hlHin); if (k.unten && A.hlListe[A.hlWahl]) A.hlHin(A.hlListe[A.hlWahl].key); } if (blatt === 'log' && A.logListe.length) { if (k.hoch) A.log(A.logListe, Math.max(0, A.logWahl - 1), A.logHin); if (k.runter || k.kr) A.log(A.logListe, Math.min(A.logListe.length - 1, A.logWahl + 1), A.logHin); if (k.unten) A.logHin(A.logListe[A.logWahl].key); } E.leer(); return; }
+  if (blatt) { i.gas = i.zr = 0; /* in Listen wählen die Pfeile, sie sind dann kein Tempo */ if (k.rechts || k.minus || (blatt === 'log' && k.links)) A.zu(); if (blatt === 'name') { if (k.kr) A.nameWeiter(1); if (k.kl) A.nameWeiter(-1); if (k.unten) A.nameJa(); } if (blatt === 'highl') { if (k.selten || k.links) A.zu(); if (k.hoch) A.highl(A.hlListe, A.hlWahl - 1, A.hlHin); if (k.runter || k.kr) A.highl(A.hlListe, A.hlWahl + 1, A.hlHin); if (k.unten && A.hlListe[A.hlWahl]) A.hlHin(A.hlListe[A.hlWahl].key); } if (blatt === 'log' && A.logListe.length) { if (k.hoch) A.log(A.logListe, Math.max(0, A.logWahl - 1), A.logHin); if (k.runter || k.kr) A.log(A.logListe, Math.min(A.logListe.length - 1, A.logWahl + 1), A.logHin); if (k.unten) A.logHin(A.logListe[A.logWahl].key); } E.leer(); return; }
   if (zu()) { /* das Fenster geht mit dem Tempo mit wie im Flug von Hand, Blick und Fernglas kommen weich zur Mitte */
     Z.fovJ = (Z.fovJ || 1) + (1 - (Z.fovJ || 1)) * (1 - Math.exp(-dt * 2)); var fz = Z.v > 0 ? Z.fovT || 1 : 1 / (1 + .15 * Math.log2(K.phys.gamma(Z.w)) + .006 * Z.w); Z.fovT = (Z.fovT || 1) + (fz - (Z.fovT || 1)) * (1 - Math.exp(-dt * 1.6)); Z.fov = Math.PI / 3 * Z.fovJ * Z.fovT; Z.blickX *= Math.exp(-dt * 1.4); Z.blickY *= Math.exp(-dt * 1.4);
     if (k.ton) ton(); else if (k.voll) voll(); else if (etwas || P.fremd) zuEnde(); P.fremd = 0; E.leer(); return; }
@@ -334,7 +336,7 @@ function steuern(dt) {
   if (lenkt && Z.modus !== 'frei') { if (Z.modus === 'umlauf' && (z === 1 || hierWunder())) { Z.schau = 1; } else frei(); }
   var D = Z.dreh; Z.lenk = { x: gx, y: gy, r: i.roll * .7, zieht: z === 1 || !!(i.mx || i.my) }; Z.mz[0] -= i.mx * Z.fov * 1.15; Z.mz[1] -= i.my * Z.fov * 1.15;
   /* Umschauen */
-  Z.blickX += i.ux * Z.fov * 1.2 - i.rx * dt * 1.6 * f; Z.blickY += i.uy * Z.fov * 1.2 - i.ry * dt * 1.2 * f; Z.blickY = Math.max(-1.5, Math.min(1.5, Z.blickY)); blickHalt(i, lenkt); if (!i.rx && !i.ry && z !== 2 && !Z.blickFest && !Z.blickHalt) { var rk = Math.exp(-dt * 1.4); Z.blickX *= rk; Z.blickY *= rk; if (Math.abs(Z.blickX) + Math.abs(Z.blickY) < 1e-4) Z.blickX = Z.blickY = 0; }
+  Z.blickX += i.ux * Z.fov * 1.2 - i.rx * dt * 1.6 * f; Z.blickY += i.uy * Z.fov * 1.2 - i.ry * dt * 1.2 * f; Z.blickY = Math.max(-1.5, Math.min(1.5, Z.blickY)); blickHalt(i, lenkt); if (!i.rx && !i.ry && z !== 2 && !Z.blickFest && !Z.blickHalt) { var rk = heimRoll(dt); Z.blickX *= rk; Z.blickY *= rk; if (Math.abs(Z.blickX) + Math.abs(Z.blickY) < 1e-4) Z.blickX = Z.blickY = 0; }
   /* Tempo */
   var gas = i.gas * dt * 1.6 * (i.halt.r ? 2 : 1) + i.rad * .16, hw = hierWunder(); gas = rueckGas(gas, i, dt); if (gas && hw && hw.loch) { if (gas > 0 && !Z.nahAm) tiefer(); else if (gas < 0 && Z.nahAm) { Z.nahAm = 0; Z.schau = null; } else if (gas < 0 && lochR() > FERN * .9) { frei(); } } else if (gas) {
     if (Z.modus === 'umlauf') { frei(); Z.wunsch = 0; } Z.wunschFest = true;
@@ -374,7 +376,7 @@ P.hinauf = hinauf;
 var steuer = {};
 function steuernUnten(dt, i, k) {
   var z = E.zieht(), f = Z.fovJ || 1, m = Z.fov * .69 / dt; steuer = { gier: i.lx * .8 * f - i.mx * m, nick: -i.ly * .6 * f + i.my * m, gas: (i.gas * 1.0 * (i.halt.r ? 1.8 : 1) + i.rad * .12 / dt) * dt, steh: (k.unten || (i.klick && i.quelle === 'finger')) && N.C().phase === 'flug' && !N.C().riese };
-  Z.blickX += i.ux * Z.fov * 1.2 - i.rx * dt * 1.6 * f; Z.blickY = Math.max(-1.4, Math.min(1.4, Z.blickY + i.uy * Z.fov * 1.2 - i.ry * dt * 1.2 * f)); blickHalt(i, Math.abs(i.lx) + Math.abs(i.ly) > .02 || z === 1); if (!i.rx && !i.ry && z !== 2 && !N.C().steht && !Z.blickHalt) { var rk = Math.exp(-dt * 1.4); Z.blickX *= rk; Z.blickY *= rk; }
+  Z.blickX += i.ux * Z.fov * 1.2 - i.rx * dt * 1.6 * f; Z.blickY = Math.max(-1.4, Math.min(1.4, Z.blickY + i.uy * Z.fov * 1.2 - i.ry * dt * 1.2 * f)); blickHalt(i, Math.abs(i.lx) + Math.abs(i.ly) > .02 || z === 1); if (!i.rx && !i.ry && z !== 2 && !N.C().steht && !Z.blickHalt) { var rk = heimRoll(dt); Z.blickX *= rk; Z.blickY *= rk; }
   if (k.land || k.rechts) hinauf(); if (k.oben) nenne(); if (k.links) logbuch(); if (k.plus) heim(); if (k.minus) A.hilfe(); if (k.hoch || k.kr || k.kl || k.selten) hinauf(); if (k.runter) { P.film(); return; } if (k.reise) { P.zusehen(); return; } if (k.ton) ton(); if (k.voll) voll(); if (k.link) kopiere(); if (k.ruhe) document.body.classList.toggle('film');
   Z.fovJ = (Z.fovJ || 1) + ((i.lupe ? .16 : 1) - (Z.fovJ || 1)) * (1 - Math.exp(-dt * 5)); Z.fovT = (Z.fovT || 1) + (1 - (Z.fovT || 1)) * (1 - Math.exp(-dt * 1.6)); Z.fov = Math.PI / 3 * Z.fovJ * Z.fovT;
 }
