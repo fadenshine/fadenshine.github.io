@@ -29,7 +29,7 @@ function sprachen(m,r,neu){
   const filter=()=>{const q=flach(f.value.trim()),l=alle.filter(a=>{const da=!q||flach(a.textContent+' '+a.dataset.s).includes(q);a.parentNode.hidden=!da;return da});leer.hidden=l.length>0;neu(l)};
   f.addEventListener('input',filter);f.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=m.querySelector('li:not([hidden]) a');if(a&&f.value)a.click()}});
   r.addEventListener('click',()=>{const zu=offen()===m;f.value='';filter();setz(zu?null:m);if(!zu&&!finger)setTimeout(()=>f.focus({preventScroll:true}),60)});
-  const ziel=()=>{for(const a of alle)if(unten){const p=new URLSearchParams(location.search);p.delete('l');if(a.hreflang!=='en')p.set('l',a.hreflang);a.href=location.pathname+(p.size?'?'+p:'')}else a.hash=location.hash};
+  const ziel=()=>{for(const a of alle)if(unten){const p=new URLSearchParams(location.search);p.delete('l');if(a.hreflang!=='en')p.set('l',a.hreflang);a.href=location.pathname.replace(/de\.html$/,'')+(p.size?'?'+p:'')}else a.hash=location.hash};
   m.addEventListener('pointerdown',ziel,true);m.addEventListener('focusin',ziel);
 }
 for(const m of ms){const r=m.querySelector('.r'),sp=m.classList.contains('sp');let l=[...m.querySelectorAll('.u a')];
@@ -47,6 +47,6 @@ document.addEventListener('click',e=>{const a=e.target.closest('a');if(a)try{con
 new ResizeObserver(mass).observe(K);addEventListener('resize',mass);mass();document.fonts.ready.then(()=>{breit=0;mass()});
 return{zeig}})();
 
-{let r='play',o=location.pathname.replace(/index\.html$/,'');try{if(o!=='/universe/'&&sessionStorage.reiter==='pseudoscience')r='pseudoscience'}catch{}
+{let r='play',o=location.pathname.replace(/(index|de)\.html$/,'');try{if(o!=='/universe/'&&sessionStorage.reiter==='pseudoscience')r='pseudoscience'}catch{}
 kopf.zeig(r,o+(o==='/universe/'&&/zusehen=1/.test(location.search)?'?zusehen=1':''))}
 })();
