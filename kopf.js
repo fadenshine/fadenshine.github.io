@@ -42,7 +42,7 @@ for(const m of ms){const r=m.querySelector('.r'),sp=m.classList.contains('sp');l
   r.addEventListener('focus',()=>{if(!finger&&r.matches(':focus-visible'))setz(m)});
   tasten(m,r,()=>l)}
 K.addEventListener('click',e=>{if(e.target.closest('a'))setz()});
-K.querySelector('.sprung').onclick=()=>{const h=[...document.querySelectorAll('main h1,main,h1,canvas')].find(x=>x.getClientRects().length);if(h){h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true});scrollTo(0,0)}};
+K.querySelector('.sprung').onclick=()=>{const h=[...document.querySelectorAll('main h1,main .titel,main,h1,canvas')].find(x=>x.getClientRects().length);if(h){h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true});scrollTo(0,0)}};
 // Some experiments live under two tabs: remember which one you came from
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(a)try{const m=a.closest('.m');sessionStorage.reiter=m?m.dataset.v:jetzt}catch{}},true);
 new ResizeObserver(mass).observe(K);addEventListener('resize',mass);mass();document.fonts.ready.then(()=>{breit=0;mass()});
